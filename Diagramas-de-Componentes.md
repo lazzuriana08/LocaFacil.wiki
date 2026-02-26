@@ -1,52 +1,77 @@
 # 1. Diagramas de caso de uso - Locafácil
 
-![Imagem_Casos_de_uso](https://github.com/lazzuriana08/LocaFacil/blob/main/UC_diagrama.png)
+![Imagem_Casos_de_uso](https://github.com/lazzuriana08/LocaFacil/blob/main/UD_diagramav2.png)
 
 ---
 # 2. Detalhamento Casos de uso 
 
-# Detalhamento dos Casos de Uso – LocaFácil
-
-## Caso de Uso 1: Consultar Produtos
+## Caso de Uso 1: Consultar e Selecionar Produtos
 
 | Campo | Descrição |
 | :--- | :--- |
-| **Caso de Uso** | Consultar Produtos |
+| **Caso de Uso** | Consultar e Selecionar Produtos |
 | **Atores** | Usuário |
-| **Descrição** | O usuário acessa a plataforma LocaFácil para visualizar os produtos disponíveis para locação, incluindo automóveis e eletrônicos. |
+| **Descrição** | Permite ao usuário visualizar os produtos disponíveis para locação e selecionar um produto para iniciar o processo de locação. |
 | **Pré-condições** | O usuário deve estar autenticado no sistema. |
-| **Fluxo Principal** | 1. O usuário acessa a área de produtos. <br> 2. O sistema exibe a lista de produtos disponíveis para locação. <br> 3. O usuário visualiza as informações dos produtos. |
-| **Fluxos Alternativos** | **A. Nenhum produto disponível**: Caso não existam produtos disponíveis, o sistema exibe uma mensagem informativa ao usuário. |
-| **Pós-condições** | A lista de produtos é exibida ao usuário, sem alteração no estado do sistema. |
-
----
-
-## Caso de Uso 2: Selecionar Produto
-
-| Campo | Descrição |
-| :--- | :--- |
-| **Caso de Uso** | Selecionar Produto |
-| **Atores** | Usuário |
-| **Descrição** | Permite que o usuário selecione um produto específico para iniciar o processo de locação. |
-| **Pré-condições** | O usuário deve estar autenticado e ter consultado os produtos disponíveis. |
-| **Fluxo Principal** | 1. O usuário seleciona um produto da lista apresentada. <br> 2. O sistema exibe os detalhes do produto selecionado. |
-| **Fluxos Alternativos** | **A. Produto indisponível**: Caso o produto esteja indisponível, o sistema informa o usuário e retorna à lista de produtos. |
+| **Fluxo Principal** | 1. O usuário acessa a área de produtos. <br> 2. O sistema exibe a lista de produtos disponíveis para locação. <br> 3. O usuário visualiza os detalhes dos produtos. <br> 4. O usuário seleciona o produto desejado. |
+| **Fluxos Alternativos** | **A. Nenhum produto disponível**: O sistema exibe uma mensagem informando a indisponibilidade de produtos. <br><br> **B. Produto indisponível**: Caso o produto selecionado não esteja disponível, o sistema informa o usuário e retorna à lista de produtos. |
 | **Pós-condições** | O produto selecionado fica associado ao processo de locação. |
 
 ---
 
-## Caso de Uso 3: Realizar Locação
+## Caso de Uso 2: Realizar Locação
 
 | Campo | Descrição |
 | :--- | :--- |
 | **Caso de Uso** | Realizar Locação |
 | **Atores** | Usuário |
-| **Descrição** | Permite ao usuário efetuar a locação de um produto por um período determinado. Para automóveis, inclui a seleção de seguro. |
+| **Descrição** | Permite ao usuário realizar a locação de um produto selecionado por um período determinado. Para automóveis, inclui a seleção de seguro. |
 | **Pré-condições** | O usuário deve estar autenticado e ter selecionado um produto. |
-| **Fluxo Principal** | 1. O usuário informa o prazo de locação. <br> 2. O sistema verifica a disponibilidade do produto. <br> 3. O sistema inicia o processo de locação. <br> 4. O sistema solicita a seleção de seguro (quando aplicável). <br> 5. O sistema registra a locação. |
-| **Fluxos Alternativos** | **A. Produto indisponível**: Caso o produto não esteja disponível para o período informado, o sistema informa o usuário e encerra o processo. |
-| **Pós-condições** | A locação é registrada no sistema com status “aguardando pagamento”. |
+| **Fluxo Principal** | 1. O usuário informa o prazo de locação. <br> 2. O sistema verifica a disponibilidade do produto. <br> 3. O sistema inicia a locação. <br> 4. O sistema solicita a seleção de seguro, quando aplicável. <br> 5. O sistema registra a locação. |
+| **Fluxos Alternativos** | **A. Produto indisponível**: O sistema informa o usuário e encerra o processo de locação. |
+| **Pós-condições** | A locação é registrada com status “aguardando pagamento”. |
 
+---
+
+## Caso de Uso 3: Selecionar Seguro (<<include>>)
+
+| Campo | Descrição |
+| :--- | :--- |
+| **Caso de Uso** | Selecionar Seguro |
+| **Atores** | Usuário |
+| **Descrição** | Permite ao usuário selecionar um tipo de seguro para automóveis durante o processo de locação. |
+| **Pré-condições** | O caso de uso **Realizar Locação** deve estar em execução e o produto selecionado deve ser um automóvel. |
+| **Fluxo Principal** | 1. O sistema apresenta as opções de seguro disponíveis. <br> 2. O usuário seleciona a opção desejada. |
+| **Fluxos Alternativos** | **A. Não contratar seguro**: Caso permitido, o usuário opta por não contratar seguro. |
+| **Pós-condições** | O seguro selecionado é associado à locação. |
+
+---
+
+## Caso de Uso 4: Efetuar Pagamento
+
+| Campo | Descrição |
+| :--- | :--- |
+| **Caso de Uso** | Efetuar Pagamento |
+| **Atores** | Usuário |
+| **Descrição** | Permite ao usuário efetuar o pagamento referente à locação realizada. |
+| **Pré-condições** | Deve existir uma locação registrada com status “aguardando pagamento”. |
+| **Fluxo Principal** | 1. O usuário escolhe o método de pagamento. <br> 2. O usuário informa os dados de pagamento. <br> 3. O sistema envia os dados ao gateway de pagamento. <br> 4. O gateway processa o pagamento. <br> 5. O sistema recebe a confirmação de pagamento aprovado. |
+| **Fluxos Alternativos** | **A. Pagamento recusado**: O sistema informa o usuário e solicita um novo método de pagamento. |
+| **Pós-condições** | O pagamento é confirmado e a locação tem seu status atualizado para “paga”. |
+
+---
+
+## Caso de Uso 5: Consultar Locações
+
+| Campo | Descrição |
+| :--- | :--- |
+| **Caso de Uso** | Consultar Locações |
+| **Atores** | Usuário |
+| **Descrição** | Permite ao usuário consultar suas locações realizadas, ativas ou finalizadas. |
+| **Pré-condições** | O usuário deve estar autenticado no sistema. |
+| **Fluxo Principal** | 1. O usuário acessa a área de locações. <br> 2. O sistema exibe a lista de locações associadas ao usuário. |
+| **Fluxos Alternativos** | **A. Nenhuma locação encontrada**: O sistema exibe uma mensagem informativa. |
+| **Pós-condições** | As locações do usuário são exibidas, sem alteração no estado do sistema. |
 ---
 
 # 3. Interfaces com o usuário (Pessoa física / Empresa)
