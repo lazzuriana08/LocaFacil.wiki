@@ -1,36 +1,55 @@
-# Diagramas de caso de uso - Locafácil
+# 1. Diagramas de caso de uso - Locafácil
 
-```mermaid
-flowchart LR
-    %% Atores
-    Usuario[Usuário]
-    Gateway[Gateway de Pagamento]
+![Imagem_Casos_de_uso](https://github.com/lazzuriana08/LocaFacil/blob/main/UC_diagrama.png)
 
-    %% Fronteira do Sistema
-    subgraph LocaFacil["Sistema LocaFácil"]
-        CU1((Consultar Produtos))
-        CU2((Selecionar Produto))
-        CU3((Realizar Locação))
-        CU4((Selecionar Seguro))
-        CU5((Efetuar Pagamento))
-        CU6((Consultar Locações))
-    end
+---
+# 2. Detalhamento Casos de uso 
 
-    %% Relacionamentos Ator → Casos de Uso
-    Usuario --> CU1
-    Usuario --> CU2
-    Usuario --> CU3
-    Usuario --> CU5
-    Usuario --> CU6
+# Detalhamento dos Casos de Uso – LocaFácil
 
-    %% Relacionamentos entre Casos de Uso
-    CU3 -. "<<include>>" .-> CU4
-    CU5 --> Gateway
-```
+## Caso de Uso 1: Consultar Produtos
+
+| Campo | Descrição |
+| :--- | :--- |
+| **Caso de Uso** | Consultar Produtos |
+| **Atores** | Usuário |
+| **Descrição** | O usuário acessa a plataforma LocaFácil para visualizar os produtos disponíveis para locação, incluindo automóveis e eletrônicos. |
+| **Pré-condições** | O usuário deve estar autenticado no sistema. |
+| **Fluxo Principal** | 1. O usuário acessa a área de produtos. <br> 2. O sistema exibe a lista de produtos disponíveis para locação. <br> 3. O usuário visualiza as informações dos produtos. |
+| **Fluxos Alternativos** | **A. Nenhum produto disponível**: Caso não existam produtos disponíveis, o sistema exibe uma mensagem informativa ao usuário. |
+| **Pós-condições** | A lista de produtos é exibida ao usuário, sem alteração no estado do sistema. |
 
 ---
 
-## 1) Interfaces com o usuário (Pessoa física / Empresa)
+## Caso de Uso 2: Selecionar Produto
+
+| Campo | Descrição |
+| :--- | :--- |
+| **Caso de Uso** | Selecionar Produto |
+| **Atores** | Usuário |
+| **Descrição** | Permite que o usuário selecione um produto específico para iniciar o processo de locação. |
+| **Pré-condições** | O usuário deve estar autenticado e ter consultado os produtos disponíveis. |
+| **Fluxo Principal** | 1. O usuário seleciona um produto da lista apresentada. <br> 2. O sistema exibe os detalhes do produto selecionado. |
+| **Fluxos Alternativos** | **A. Produto indisponível**: Caso o produto esteja indisponível, o sistema informa o usuário e retorna à lista de produtos. |
+| **Pós-condições** | O produto selecionado fica associado ao processo de locação. |
+
+---
+
+## Caso de Uso 3: Realizar Locação
+
+| Campo | Descrição |
+| :--- | :--- |
+| **Caso de Uso** | Realizar Locação |
+| **Atores** | Usuário |
+| **Descrição** | Permite ao usuário efetuar a locação de um produto por um período determinado. Para automóveis, inclui a seleção de seguro. |
+| **Pré-condições** | O usuário deve estar autenticado e ter selecionado um produto. |
+| **Fluxo Principal** | 1. O usuário informa o prazo de locação. <br> 2. O sistema verifica a disponibilidade do produto. <br> 3. O sistema inicia o processo de locação. <br> 4. O sistema solicita a seleção de seguro (quando aplicável). <br> 5. O sistema registra a locação. |
+| **Fluxos Alternativos** | **A. Produto indisponível**: Caso o produto não esteja disponível para o período informado, o sistema informa o usuário e encerra o processo. |
+| **Pós-condições** | A locação é registrada no sistema com status “aguardando pagamento”. |
+
+---
+
+# 3. Interfaces com o usuário (Pessoa física / Empresa)
 
 As interfaces abaixo representam as funcionalidades acessadas pelo ator **Usuário** (normalmente por telas no Frontend React e por endpoints equivalentes na API):
 
