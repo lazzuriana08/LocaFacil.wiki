@@ -61,7 +61,7 @@
 
 ---
 
-## Caso de Uso 5: Acompanhar Locações
+## Caso de Uso 5: Consultar Locações
 
 | Campo | Descrição |
 | :--- | :--- |
