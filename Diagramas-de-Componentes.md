@@ -74,75 +74,26 @@
 | **Pós-condições** | As locações do usuário são exibidas, sem alteração no estado do sistema. |
 ---
 
-# 3. Interfaces com o usuário (Pessoa física / Empresa)
+# 3. Identificação de Interfaces
 
-As interfaces abaixo representam as funcionalidades acessadas pelo ator **Usuário** (normalmente por telas no Frontend React e por endpoints equivalentes na API):
+### `<<interface>> Produto`
+Responsável pela gestão e visualização do catálogo de itens disponíveis para locação.
+* **visualizarProdutos():** Retorna a lista de produtos disponíveis no sistema.
+* **obterDetalhesProduto(idProduto):** Exibe informações técnicas e descritivas de um item.
+* **verificarDisponibilidade(idProduto, prazo):** Valida se o item está livre para as datas solicitadas.
 
-1. **Interface de Cadastro de Usuário**
-   - **Finalidade:** permitir que o usuário informe dados e crie conta.
-   - **Entradas:** dados do usuário.
-   - **Saídas:** confirmação de cadastro (“cadastro realizado”) ou mensagens de validação.
+### `<<interface>> Locacao`
+Gerencia o ciclo de vida do contrato de locação e o histórico do cliente.
+* **iniciarLocacao(idUsuario, idProduto, prazo):** Inicia o processo de reserva de um item (automóvel/eletrônico).
+* **registrarLocacao(dadosLocacao):** Finaliza o registro com o status "aguardando pagamento".
+* **consultarHistorico(idUsuario):** Recupera a lista de locações realizadas por um usuário.
 
-2. **Interface de Consulta de Produtos** *(Caso de uso: “Consultar Produtos”)*
-   - **Finalidade:** listar e/ou buscar itens disponíveis para locação.
-   - **Entradas:** filtros (categoria automóveis/eletrônicos, prazo, etc. — implícitos).
-   - **Saídas:** lista de produtos e seus detalhes.
+### `<<interface>> Seguro`
+Interface especializada para a categoria de automóveis.
+* **listarOpcoesSeguro():** Apresenta os tipos de seguros disponíveis para o item selecionado.
+* **vincularSeguro(idLocacao, idSeguro):** Associa a modalidade de seguro escolhida a uma locação específica.
 
-3. **Interface de Seleção de Produto** *(Caso de uso: “Selecionar Produto”)*
-   - **Finalidade:** escolher um item específico para iniciar a locação.
-   - **Entradas:** produto selecionado (ex.: identificador) e parâmetros de locação (ex.: prazo).
-   - **Saídas:** produto selecionado e pronto para compor uma locação (resumo/confirmação).
-
-4. **Interface de Realização de Locação** *(Caso de uso: “Realizar Locação” / Processo “Locação”)*
-   - **Finalidade:** efetivar a locação do produto escolhido.
-   - **Entradas:** seleção do produto, prazo de locação e (para automóveis) opção de seguro.
-   - **Saídas:** **Identificador da locação (ID)** e status/confirmação.
-
-5. **Interface de Seleção de Seguro (somente automóveis)** *(Caso de uso: “Selecionar Seguro”, incluído em “Realizar Locação”)*
-   - **Finalidade:** permitir ao usuário contratar ou não seguro e escolher a opção.
-   - **Entradas:** opções de seguro e dados do automóvel/locação.
-   - **Saídas:** seguro selecionado vinculado à locação.
-
-6. **Interface de Pagamento** *(Caso de uso: “Efetuar Pagamento” / Processo “Pagamento”)*
-   - **Finalidade:** escolher método e submeter dados para pagamento.
-   - **Entradas:** método de pagamento e dados de pagamento.
-   - **Saídas:** status do pagamento (aprovado/recusado). Se aprovado, habilita a emissão de NF-e.
-
-7. **Interface de Consulta de Locações** *(Caso de uso: “Consultar Locações”)*
-   - **Finalidade:** visualizar histórico e status das locações do usuário.
-   - **Entradas:** usuário autenticado e filtros (período/status — implícitos).
-   - **Saídas:** lista/detalhes das locações.
-
----
-
-## 2) Interfaces com sistemas externos (integrações)
-
-As interfaces abaixo representam as interações entre o LocaFácil e serviços fora do sistema:
-
-1. **Interface com o Gateway de Pagamento** *(Ator externo: “Gateway de Pagamento”)*
-   - **Finalidade:** processar o pagamento da locação.
-   - **Natureza:** integração via API (backend ↔ gateway).
-   - **Entradas:** solicitação de cobrança/pagamento (valor, referência da locação etc.).
-   - **Saídas:** retorno de aprovação/negação (e possivelmente eventos/webhooks).
-
-2. **Interface de Emissão/Entrega de NF-e**
-   - **Observação:** na wiki, a etapa final do pagamento aprovado é “Emitir NF-e da locação”.
-   - **Finalidade:** gerar e disponibilizar a nota fiscal eletrônica vinculada à locação.
-   - **Entradas:** dados da locação e confirmação de pagamento aprovado.
-   - **Saídas:** NF-e emitida (documento e/ou identificador).
-
----
-
-## 3) Interfaces internas (entre camadas)
-
-Considerando a arquitetura descrita (Frontend em **React** e API **Node.js** serverless na **Vercel**, com **PostgreSQL** na **Neon**), existe uma interface técnica central:
-
-- **Interface Frontend ↔ Backend (API HTTP/REST)**
-  - **Finalidade:** permitir que o frontend consuma os serviços do backend.
-  - **Escopo funcional típico (mapeando os casos de uso):**
-    - cadastro de usuários;
-    - consulta e seleção de produtos;
-    - criação/registro de locações;
-    - seleção de seguro (quando aplicável);
-    - pagamento e confirmação;
-    - consulta de locações.
+### `<<interface>> Pagamento`
+Interface de integração para o processamento financeiro e comunicação com o gateway.
+* **processarPagamento(idLocacao, dadosPagamento):** Envia os dados para a operadora financeira.
+* **confirmarPagamento(idTransacao):** Recebe a confirmação de sucesso e atualiza o status da locação no sistema.
