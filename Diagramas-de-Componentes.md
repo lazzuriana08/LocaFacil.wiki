@@ -61,13 +61,13 @@
 
 ---
 
-## Caso de Uso 5: Consultar Locações
+## Caso de Uso 5: Acompanhar Locações
 
 | Campo | Descrição |
 | :--- | :--- |
-| **Caso de Uso** | Consultar Locações |
+| **Caso de Uso** | Acompanhar Locações |
 | **Atores** | Usuário |
-| **Descrição** | Permite ao usuário consultar suas locações realizadas, ativas ou finalizadas. |
+| **Descrição** | Permite ao usuário acompanhe suas locações realizadas, ativas ou finalizadas. |
 | **Pré-condições** | O usuário deve estar autenticado no sistema. |
 | **Fluxo Principal** | 1. O usuário acessa a área de locações. <br> 2. O sistema exibe a lista de locações associadas ao usuário. |
 | **Fluxos Alternativos** | **A. Nenhuma locação encontrada**: O sistema exibe uma mensagem informativa. |
