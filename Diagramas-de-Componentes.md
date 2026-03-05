@@ -76,24 +76,24 @@
 
 # 3. Identificação de Interfaces
 
-### `<<interface>> Produto`
+### `<<interface>> ProdutoService`
 Responsável pela gestão e visualização do catálogo de itens disponíveis para locação.
 * **visualizarProdutos():** Retorna a lista de produtos disponíveis no sistema.
 * **obterDetalhesProduto(idProduto):** Exibe informações técnicas e descritivas de um item.
 * **verificarDisponibilidade(idProduto, prazo):** Valida se o item está livre para as datas solicitadas.
 
-### `<<interface>> Locacao`
+### `<<interface>> LocacaoService`
 Gerencia o ciclo de vida do contrato de locação e o histórico do cliente.
 * **iniciarLocacao(idUsuario, idProduto, prazo):** Inicia o processo de reserva de um item (automóvel/eletrônico).
 * **registrarLocacao(dadosLocacao):** Finaliza o registro com o status "aguardando pagamento".
 * **consultarHistorico(idUsuario):** Recupera a lista de locações realizadas por um usuário.
 
-### `<<interface>> Seguro`
+### `<<interface>> SeguroService`
 Interface especializada para a categoria de automóveis.
 * **listarOpcoesSeguro():** Apresenta os tipos de seguros disponíveis para o item selecionado.
 * **vincularSeguro(idLocacao, idSeguro):** Associa a modalidade de seguro escolhida a uma locação específica.
 
-### `<<interface>> Pagamento`
+### `<<interface>> PagamentoService`
 Interface de integração para o processamento financeiro e comunicação com o gateway.
 * **processarPagamento(idLocacao, dadosPagamento):** Envia os dados para a operadora financeira.
 * **confirmarPagamento(idTransacao):** Recebe a confirmação de sucesso e atualiza o status da locação no sistema.
