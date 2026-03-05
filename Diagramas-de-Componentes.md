@@ -184,71 +184,73 @@ Para garantir a confiabilidade na integração, formalizamos as operações defi
 
 Nesta etapa, conectamos os componentes estabelecendo quais serviços eles **fornecem** e quais serviços eles **requerem** de outros componentes para funcionar corretamente.
 
-### Componente Produto
-
-Este componente é independente em relação aos demais do nosso escopo. Ele apenas fornece a interface `IProdutoService` para ser consumida.
-
-```mermaid
-flowchart LR
-    classDef componente fill:#e1f5fe,stroke:#0288d1,stroke-width:2px,color:#000,rx:5px,ry:5px;
-    classDef interface fill:#fff,stroke:#388e3c,stroke-width:2px,color:#000;
-
-    C_Produto["«Componente»<br>Produto"]:::componente
-    I_Produto(("IProduto<br>Service")):::interface
-
-    C_Produto --- I_Produto
-```
-
-### Componente Seguro
-
-Assim como o Produto, o componente Seguro apenas fornece serviços (interface `ISeguroService`) para que outros componentes possam acioná-lo.
-
-```mermaid
-flowchart LR
-    classDef componente fill:#e1f5fe,stroke:#0288d1,stroke-width:2px,color:#000,rx:5px,ry:5px;
-    classDef interface fill:#fff,stroke:#388e3c,stroke-width:2px,color:#000;
-
-    C_Seguro["«Componente»<br>Seguro"]:::componente
-    I_Seguro(("ISeguro<br>Service")):::interface
-
-    C_Seguro --- I_Seguro
-```
+---
 
 ### Componente Locação
 
-O componente Locação é o **orquestrador**. Ele fornece a interface `ILocacaoService`, mas requer acesso ao **Produto** (para checar disponibilidade) e ao **Seguro** (para acoplar apólices aos veículos alugados).
+O componente **Locação** é o **orquestrador** do processo de aluguel.  
+Ele **fornece** a interface `ILocacaoService`, mas **requer**:
+
+- `IProdutoService` (para checar disponibilidade e obter dados do item),
+- `ISeguroService` (para vincular seguro quando o item é um automóvel).
+
+
 
 ```mermaid
 flowchart LR
     classDef componente fill:#e1f5fe,stroke:#0288d1,stroke-width:2px,color:#000,rx:5px,ry:5px;
     classDef interface fill:#fff,stroke:#388e3c,stroke-width:2px,color:#000;
 
+    %% Componentes (incluindo os relacionados)
     C_Locacao["«Componente»<br>Locação"]:::componente
-    I_Locacao(("ILocacao<br>Service")):::interface
+    C_Produto["«Componente»<br>Produto"]:::componente
+    C_Seguro["«Componente»<br>Seguro"]:::componente
 
+    %% Interfaces
+    I_Locacao(("ILocacao<br>Service")):::interface
     I_Produto(("IProduto<br>Service")):::interface
     I_Seguro(("ISeguro<br>Service")):::interface
 
+    %% Fornecimento de interface
     C_Locacao --- I_Locacao
+
+    %% Dependências (Locação requer Produto e Seguro)
     C_Locacao -. "requer" .-> I_Produto
     C_Locacao -. "requer" .-> I_Seguro
+
+    %% Indicação de quem fornece as interfaces requeridas
+    C_Produto --- I_Produto
+    C_Seguro --- I_Seguro
 ```
+
+---
 
 ### Componente Pagamento
 
-O componente Pagamento fornece a interface `IPagamentoService` para lidar com a transação externa, mas requer o serviço de **Locação** para consultar o valor pendente e para notificar o sistema quando a fatura for quitada.
+O componente **Pagamento** integra o sistema ao processamento financeiro externo (gateway).  
+Ele **fornece** a interface `IPagamentoService`, mas **requer** `ILocacaoService` para:
+
+- consultar o valor/status pendente,
+- notificar a quitação e permitir atualização do status da locação.
 
 ```mermaid
 flowchart LR
     classDef componente fill:#e1f5fe,stroke:#0288d1,stroke-width:2px,color:#000,rx:5px,ry:5px;
     classDef interface fill:#fff,stroke:#388e3c,stroke-width:2px,color:#000;
 
+    %% Componentes (incluindo os relacionados)
     C_Pagamento["«Componente»<br>Pagamento"]:::componente
-    I_Pagamento(("IPagamento<br>Service")):::interface
+    C_Locacao["«Componente»<br>Locação"]:::componente
 
+    %% Interfaces
+    I_Pagamento(("IPagamento<br>Service")):::interface
     I_Locacao(("ILocacao<br>Service")):::interface
 
+    %% Fornecimento de interface
     C_Pagamento --- I_Pagamento
+    C_Locacao --- I_Locacao
+
+    %% Dependência (Pagamento requer Locação)
     C_Pagamento -. "requer" .-> I_Locacao
 ```
 
