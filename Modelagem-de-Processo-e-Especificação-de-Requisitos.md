@@ -1,45 +1,63 @@
+# Modelagem de Processo TO-BE — Caso de Uso: Realizar Locação (LocaFácil)
+
+## Objetivo
+
+Modelar o processo de negócio **TO-BE** do sistema **LocaFácil** utilizando **BPMN**, com nível de detalhe suficiente para permitir posteriormente a identificação de operações e serviços.  
+Especificar os requisitos do sistema consistentes com o processo de negócio modelado.
+
+---
+
+## 1) Processo de negócio selecionado
+
+### Processo escolhido
+**Realizar Locação**
+
+### Contexto do domínio
+O sistema LocaFácil atua na **locação de automóveis e eletrônicos**, para pessoas físicas e empresas.
+
+### Justificativa da escolha
+O processo de locação foi selecionado por:
+- possuir várias etapas;
+- envolver decisões (disponibilidade e necessidade de seguro);
+- manipular dados de negócio (produto, prazo, locação e seguro);
+- conter regras de negócio claras;
+- ser base para integração com etapas posteriores (ex.: pagamento).
+
+---
+
+## 2) Diagrama BPMN do processo TO-BE (apenas Realizar Locação)
+
+> **Observação:** Diagrama restrito ao caso de uso escolhido (**Realizar Locação**), sem incluir o processo de pagamento.
+
 ```mermaid
 flowchart LR
-  %% Lanes
   subgraph U["Usuário"]
     U0((Início))
-    U1[Consultar e selecionar produto]
-    U2[Informar prazo de locação]
-    U3{Produto é automóvel?}
-    U4[Selecionar seguro]
-    U5[Escolher método de pagamento]
-    U6[Informar dados de pagamento]
-    U7((Fim))
+    U1[Informar prazo de locação]
+    U2((Fim - locação solicitada))
+    U3((Fim - processo encerrado))
   end
 
   subgraph S["Sistema LocaFácil"]
     S1[Verificar disponibilidade do produto]
     G1{Produto disponível?}
     S2[Iniciar locação]
-    S3[Registrar locação - status aguardando pagamento]
-    S4[Gerar identificador da locação]
-    S5[Enviar dados ao gateway]
-    G2{Pagamento aprovado?}
-    S6[Atualizar locação para status paga]
-    S7[Emitir NFe da locação]
-    S8[Informar indisponibilidade do produto]
-    S9[Solicitar novo método de pagamento]
-  end
-
-  subgraph P["Gateway de Pagamento"]
-    P1[Processar pagamento]
+    G2{Produto é automóvel?}
+    S3[Solicitar seleção de seguro]
+    S4[Associar seguro à locação]
+    S5[Registrar locação com status aguardando pagamento]
+    S6[Informar produto indisponível]
   end
 
   %% Fluxo principal
-  U0 --> U1 --> U2 --> S1 --> G1
-  G1 -- Não --> S8 --> U7
-  G1 -- Sim --> S2 --> U3
+  U0 --> U1 --> S1 --> G1
+  G1 -- Sim --> S2 --> G2
 
-  %% Decisão seguro
-  U3 -- Sim --> U4 --> S3
-  U3 -- Não --> S3
+  %% Fluxo com seguro (automóvel)
+  G2 -- Sim --> S3 --> S4 --> S5 --> U2
 
-  %% Continuação
-  S3 --> S4 --> U5 --> U6 --> S5 --> P1 --> G2
-  G2 -- Não --> S9 --> U5
-  G2 -- Sim --> S6 --> S7 --> U7
+  %% Fluxo sem seguro (eletrônico)
+  G2 -- Não --> S5 --> U2
+
+  %% Fluxo alternativo
+  G1 -- Não --> S6 --> U3
