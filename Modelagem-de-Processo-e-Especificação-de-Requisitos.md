@@ -1,19 +1,11 @@
 # Modelagem de Processo TO-BE — Caso de Uso: Realizar Locação (LocaFácil)
 
-## Objetivo
-
-Modelar o processo de negócio **TO-BE** do sistema **LocaFácil** utilizando **BPMN**, com nível de detalhe suficiente para permitir posteriormente a identificação de operações e serviços.  
-Especificar os requisitos do sistema consistentes com o processo de negócio modelado.
-
 ---
 
 ## 1) Processo de negócio selecionado
 
 ### Processo escolhido
 **Realizar Locação**
-
-### Contexto do domínio
-O sistema LocaFácil atua na **locação de automóveis e eletrônicos**, para pessoas físicas e empresas.
 
 ### Justificativa da escolha
 O processo de locação foi selecionado por:
@@ -23,41 +15,69 @@ O processo de locação foi selecionado por:
 - conter regras de negócio claras;
 - ser base para integração com etapas posteriores (ex.: pagamento).
 
+
 ---
 
 ## 2) Diagrama BPMN do processo TO-BE (apenas Realizar Locação)
 
-> **Observação:** Diagrama restrito ao caso de uso escolhido (**Realizar Locação**), sem incluir o processo de pagamento.
+![diagrama TO-Be](https://github.com/lazzuriana08/LocaFacil/blob/main/BPMN_.drawio.png)
+
+---
+
+## 3) Descrição das tarefas do processo
+
+| Código | Tarefa | Descrição |
+|---|---|---|
+| T01 | Informar prazo de locação | O usuário define o período desejado para locação do produto previamente selecionado. |
+| T02 | Verificar disponibilidade do produto | O sistema valida se o produto está disponível para o prazo informado. |
+| T03 | Iniciar locação | Com disponibilidade confirmada, o sistema inicia a locação para o usuário autenticado. |
+| T04 | Verificar tipo do produto | O sistema identifica se o item é automóvel ou eletrônico. |
+| T05 | Solicitar seleção de seguro | Quando o produto é automóvel, o sistema solicita ao usuário a escolha do seguro. |
+| T06 | Associar seguro à locação | O sistema vincula o seguro escolhido ao registro da locação (quando aplicável). |
+| T07 | Registrar locação | O sistema registra a locação com status **“aguardando pagamento”**. |
+| T08 | Informar indisponibilidade | Se não houver disponibilidade, o sistema informa o usuário e encerra o processo de locação. |
+
+---
+
+## 4) Regras de Negócio (RN)
+
+- **RN01**: A locação só pode ser iniciada se o produto estiver disponível no prazo informado.
+- **RN02**: O usuário deve estar autenticado para realizar a locação.
+- **RN03**: O produto deve ter sido previamente selecionado no sistema.
+- **RN04**: Para produtos da categoria **automóvel**, a etapa de seleção de seguro deve ser executada.
+- **RN05**: Para produtos que não sejam automóveis, a locação segue sem seleção de seguro.
+- **RN06**: Ao final do fluxo principal, a locação deve ser registrada com status **“aguardando pagamento”**.
+- **RN07**: Em caso de indisponibilidade do produto, o processo de locação deve ser encerrado sem registro da locação.
+
+---
+
+## 5) Diagrama de Casos de Uso (UML) — somente o caso escolhido
 
 ```mermaid
 flowchart LR
-  subgraph U["Usuário"]
-    U0((Início))
-    U1[Informar prazo de locação]
-    U2((Fim - locação solicitada))
-    U3((Fim - processo encerrado))
+  %% Atores
+  A[Usuário]
+  B[Componente de Seguro]
+
+  %% Fronteira do sistema
+  subgraph SYS["Sistema LocaFácil"]
+    direction TB
+    UC2([UC-02<br/>Realizar Locação])
+    UC3([UC-03<br/>Selecionar Seguro])
   end
 
-  subgraph S["Sistema LocaFácil"]
-    S1[Verificar disponibilidade do produto]
-    G1{Produto disponível?}
-    S2[Iniciar locação]
-    G2{Produto é automóvel?}
-    S3[Solicitar seleção de seguro]
-    S4[Associar seguro à locação]
-    S5[Registrar locação com status aguardando pagamento]
-    S6[Informar produto indisponível]
-  end
+  %% Associações
+  A --- UC2
+  B --- UC3
 
-  %% Fluxo principal
-  U0 --> U1 --> S1 --> G1
-  G1 -- Sim --> S2 --> G2
+  %% Relacionamento entre casos de uso
+  UC2 -. "<<include>>" .-> UC3
+```
 
-  %% Fluxo com seguro (automóvel)
-  G2 -- Sim --> S3 --> S4 --> S5 --> U2
+---
 
-  %% Fluxo sem seguro (eletrônico)
-  G2 -- Não --> S5 --> U2
+## 6) Requisitos Não Funcionais (RNF)
 
-  %% Fluxo alternativo
-  G1 -- Não --> S6 --> U3
+- **RNF01 — Desempenho:** a verificação de disponibilidade do produto deve ser concluída em até **2 segundos** em 95% das requisições.
+- **RNF02 — Confiabilidade:** o registro da locação deve garantir persistência do status **“aguardando pagamento”** sem perda de dados.
+- **RNF03 — Auditabilidade:** o sistema deve registrar logs das etapas críticas (início, validação de disponibilidade, seleção de seguro e registro da locação).
