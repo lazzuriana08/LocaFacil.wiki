@@ -1,4 +1,4 @@
-# Modelagem de Processo TO-BE — Caso de Uso: Realizar Locação (LocaFácil)
+# Modelagem de Processo e Especificação de Requisitos — Caso de Uso: Realizar Locação (LocaFácil)
 
 ---
 
@@ -28,14 +28,15 @@ O processo de locação foi selecionado por:
 
 | Código | Tarefa | Descrição |
 |---|---|---|
-| T01 | Informar prazo de locação | O usuário define o período desejado para locação do produto previamente selecionado. |
-| T02 | Verificar disponibilidade do produto | O sistema valida se o produto está disponível para o prazo informado. |
-| T03 | Iniciar locação | Com disponibilidade confirmada, o sistema inicia a locação para o usuário autenticado. |
-| T04 | Verificar tipo do produto | O sistema identifica se o item é automóvel ou eletrônico. |
-| T05 | Solicitar seleção de seguro | Quando o produto é automóvel, o sistema solicita ao usuário a escolha do seguro. |
-| T06 | Associar seguro à locação | O sistema vincula o seguro escolhido ao registro da locação (quando aplicável). |
-| T07 | Registrar locação | O sistema registra a locação com status **“aguardando pagamento”**. |
-| T08 | Informar indisponibilidade | Se não houver disponibilidade, o sistema informa o usuário e encerra o processo de locação. |
+| T01 | Seleção produto | O usuário acessa a interface e seleciona qual o produto que ele quer realizar a locação. |
+| T02 | Informar prazo de locação | O usuário define o período desejado para locação do produto previamente selecionado. |
+| T03 | Verificar disponibilidade do produto | O sistema valida se o produto está disponível para o prazo informado. |
+| T04 | Iniciar locação | Com disponibilidade confirmada, o sistema inicia a locação para o usuário autenticado. |
+| T05 | Verificar tipo do produto | O sistema identifica se o item é automóvel ou eletrônico. |
+| T06 | Solicitar seleção de seguro | Quando o produto é automóvel, o sistema solicita ao usuário a escolha do seguro. |
+| T07 | Associar seguro à locação | O sistema vincula o seguro escolhido ao registro da locação (quando aplicável). |
+| T08 | Registrar locação | O sistema registra a locação com status **“aguardando pagamento”**. |
+| T09 | Informar indisponibilidade | Se não houver disponibilidade, o sistema informa o usuário e encerra o processo de locação. |
 
 ---
 
