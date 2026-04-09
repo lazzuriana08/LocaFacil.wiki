@@ -1,4 +1,4 @@
-[[[[## 2.3 Descrição de Serviços
+## 2.3 Descrição de Serviços
 
 Descreva cada serviço, indicando: objetivo, operações, para cada operação detalhe dados de entrada, dados de saída e o passo a passo do fluxo lógico.
 
@@ -200,7 +200,4 @@ Descreva cada serviço, indicando: objetivo, operações, para cada operação d
 4. Registrar evento em log/auditoria
 5. Retornar notificação estruturada
 
----](https://github.com/copilot/c/a176c74e-c7c0-4f38-9879-464734fe30a3)](https://github.com/copilot/c/a176c74e-c7c0-4f38-9879-464734fe30a3)https://github.com/copilot/c/a176c74e-c7c0-4f38-9879-464734fe30a3https://github.com/copilot/c/a176c74e-c7c0-4f38-9879-464734fe30a3https://github.com/copilot/c/a176c74e-c7c0-4f38-9879-464734fe30a3https://github.com/copilot/c/a176c74e-c7c0-4f38-9879-464734fe30a3](https://github.com/copilot/c/a176c74e-c7c0-4f38-9879-464734fe30a3)](https://github.com/copilot/share/424f1398-0220-80e5-b153-ba0e80da2164)
-
-
-https://github.com/copilot/share/424f1398-0220-80e5-b153-ba0e80da2164
+---
