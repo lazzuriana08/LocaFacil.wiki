@@ -274,5 +274,4 @@ Descreva cada serviço, indicando: objetivo, operações, para cada operação d
 | **ProdutoService** | — | Nenhuma dependência |
 | **NotificacaoService** | — | Nenhuma dependência (transversal) |
 
-### 7.2 Diagrama de Dependências (Sem Ciclo)
 
