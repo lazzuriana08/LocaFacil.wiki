@@ -24,7 +24,6 @@ Com base no diagrama BPMN do processo TO-BE (“Realizar Locação”), foram id
 | OP-09 | registrarLocacao(idLocacao) | Sistema persiste a locação com status inicial apropriado (ex.: “aguardando pagamento”) |
 | OP-10 | notificarIndisponibilidade(idProduto, dataInicio, dataFim) | Sistema notifica o usuário sobre indisponibilidade e orienta próximos passos |
 
-> Observação: as operações OP-01 e OP-02 substituem “Selecionar Produto” e “Informar Prazo” (ações do usuário) por operações do **sistema** correspondentes, conforme solicitado no laboratório.
 
 ---
 
