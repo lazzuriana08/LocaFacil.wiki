@@ -11,19 +11,18 @@ Este documento apresenta a análise de serviços baseada no processo **TO-BE** d
 
 Com base no diagrama BPMN do processo TO-BE (“Realizar Locação”), foram identificadas as seguintes operações que o sistema deverá executar:
 
-| ID | TO - BE | Operação (Sistema) | Descrição |
+| ID | TO - BE (tarefa/decisão no BPMN) | Operação (Sistema) | Descrição |
 |---|---|---|---|
-| OP-01 | |consultarProduto() | Sistema consulta e retorna os dados do produto escolhido |
-| OP-02 | |validarPrazoLocacao() | Sistema valida regras do prazo solicitado para locação |
-| OP-03 | |verificarDisponibilidadeProduto() | Sistema valida se o produto está disponível no período informado |
-| OP-04 | |iniciarLocacao() | Sistema inicia uma locação (rascunho) com dados mínimos e regras aplicadas |
-| OP-05 | |obterTipoProduto() | Sistema identifica o tipo/categoria do produto (ex.: Automóvel, Eletrônico) |
-| OP-06 | |listarSegurosDisponiveis() | Sistema lista opções de seguro aplicáveis ao tipo de produto |
-| OP-07 | |calcularSeguroLocacao() | Sistema calcula prêmio total do seguro para o prazo da locação |
-| OP-08 | |vincularSeguroNaLocacao() | Sistema associa seguro selecionado à locação |
-| OP-09 | |registrarLocacao() | Sistema persiste a locação com status inicial apropriado (ex.: “aguardando pagamento”) |
-| OP-10 | |notificarIndisponibilidade() | Sistema notifica o usuário sobre indisponibilidade e orienta próximos passos |
-
+| OP-01 | **Usuário seleciona o produto para locação** | consultarProduto() | Sistema consulta e retorna os dados do produto escolhido |
+| OP-02 | **Usuário informa o prazo/período da locação** | validarPrazoLocacao() | Sistema valida regras do prazo solicitado para locação |
+| OP-03 | **Sistema verifica disponibilidade do produto no período** | verificarDisponibilidadeProduto() | Sistema valida se o produto está disponível no período informado |
+| OP-04 | **Sistema inicia/solicita abertura da locação** | iniciarLocacao() | Sistema inicia uma locação (rascunho) com dados mínimos e regras aplicadas |
+| OP-05 | **Sistema identifica o tipo/categoria do produto** | obterTipoProduto() | Sistema identifica o tipo/categoria do produto (ex.: Automóvel, Eletrônico) |
+| OP-06 | **Sistema apresenta opções de seguro (quando aplicável)** | listarSegurosDisponiveis() | Sistema lista opções de seguro aplicáveis ao tipo de produto |
+| OP-07 | **Sistema calcula valor do seguro no período** | calcularSeguroLocacao() | Sistema calcula prêmio total do seguro para o prazo da locação |
+| OP-08 | **Usuário seleciona seguro e o sistema associa à locação** | vincularSeguroNaLocacao() | Sistema associa seguro selecionado à locação |
+| OP-09 | **Sistema registra/confirmar solicitação de locação** | registrarLocacao() | Sistema persiste a locação com status inicial apropriado (ex.: “aguardando pagamento”) |
+| OP-10 | **Gateway: “Produto disponível?” → Não / Sistema informa indisponibilidade** | notificarIndisponibilidade() | Sistema notifica o usuário sobre indisponibilidade e orienta próximos passos |
 
 ---
 
