@@ -13,16 +13,16 @@ Com base no diagrama BPMN do processo TO-BE (“Realizar Locação”), foram id
 
 | ID | Operação (Sistema) | Descrição |
 |---|---|---|
-| OP-01 | consultarProduto(idProduto) | Sistema consulta e retorna os dados do produto escolhido |
-| OP-02 | validarPrazoLocacao(dataInicio, dataFim) | Sistema valida regras do prazo solicitado para locação |
-| OP-03 | verificarDisponibilidadeProduto(idProduto, dataInicio, dataFim) | Sistema valida se o produto está disponível no período informado |
-| OP-04 | iniciarLocacao(idUsuario, idProduto, dataInicio, dataFim) | Sistema inicia uma locação (rascunho) com dados mínimos e regras aplicadas |
-| OP-05 | obterTipoProduto(idProduto) | Sistema identifica o tipo/categoria do produto (ex.: Automóvel, Eletrônico) |
-| OP-06 | listarSegurosDisponiveis(tipoProduto) | Sistema lista opções de seguro aplicáveis ao tipo de produto |
-| OP-07 | calcularSeguroLocacao(idSeguro, diasLocacao) | Sistema calcula prêmio total do seguro para o prazo da locação |
-| OP-08 | vincularSeguroNaLocacao(idLocacao, idSeguro) | Sistema associa seguro selecionado à locação |
-| OP-09 | registrarLocacao(idLocacao) | Sistema persiste a locação com status inicial apropriado (ex.: “aguardando pagamento”) |
-| OP-10 | notificarIndisponibilidade(idProduto, dataInicio, dataFim) | Sistema notifica o usuário sobre indisponibilidade e orienta próximos passos |
+| OP-01 | consultarProduto() | Sistema consulta e retorna os dados do produto escolhido |
+| OP-02 | validarPrazoLocacao() | Sistema valida regras do prazo solicitado para locação |
+| OP-03 | verificarDisponibilidadeProduto() | Sistema valida se o produto está disponível no período informado |
+| OP-04 | iniciarLocacao() | Sistema inicia uma locação (rascunho) com dados mínimos e regras aplicadas |
+| OP-05 | obterTipoProduto() | Sistema identifica o tipo/categoria do produto (ex.: Automóvel, Eletrônico) |
+| OP-06 | listarSegurosDisponiveis() | Sistema lista opções de seguro aplicáveis ao tipo de produto |
+| OP-07 | calcularSeguroLocacao() | Sistema calcula prêmio total do seguro para o prazo da locação |
+| OP-08 | vincularSeguroNaLocacao() | Sistema associa seguro selecionado à locação |
+| OP-09 | registrarLocacao() | Sistema persiste a locação com status inicial apropriado (ex.: “aguardando pagamento”) |
+| OP-10 | notificarIndisponibilidade() | Sistema notifica o usuário sobre indisponibilidade e orienta próximos passos |
 
 
 ---
