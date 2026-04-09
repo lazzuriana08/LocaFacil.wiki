@@ -1,247 +1,203 @@
-# Análise de Serviços — LocaFácil (Processo TO-BE: “Realizar Locação”)
+## 2.3 Descrição de Serviços
 
-## 1. Introdução
-
-Este documento apresenta a análise de serviços baseada no processo **TO-BE** do sistema **LocaFácil**, com foco no processo de negócio **“Realizar Locação”**. O objetivo é **identificar operações candidatas (operações que o sistema deve executar)** a partir das tarefas e decisões do processo, **agrupá-las por entidade do domínio ou contexto lógico**, e **definir serviços** (classificados como **serviço de entidade**, **serviço de tarefa** e **serviço utilitário**) com base em boas práticas de coesão, baixo acoplamento e nomenclatura consistente.
-
+Descreva cada serviço, indicando: objetivo, operações, para cada operação detalhe dados de entrada, dados de saída e o passo a passo do fluxo lógico.
 
 ---
 
-## 2. Operações Candidatas Identificadas
+### Serviço "ProdutoService"
 
-Com base no diagrama BPMN do processo TO-BE (“Realizar Locação”), foram identificadas as seguintes operações que o sistema deverá executar:
+**Objetivo:** Gerenciar operações relacionadas ao catálogo de produtos disponíveis para locação, incluindo consulta de dados, verificação de disponibilidade e identificação de tipo/categoria.
 
-| ID | TO - BE (tarefa/decisão no BPMN) | Operação (Sistema) | Descrição |
-|---|---|---|---|
-| OP-01 | Seleção Produto | consultarProduto() | Sistema consulta e retorna os dados do produto escolhido |
-| OP-02 | Informar prazo de locação | validarPrazoLocacao() | Sistema valida regras do prazo solicitado para locação |
-| OP-03 | Verificar disponibilidade do produto | verificarDisponibilidadeProduto() | Sistema valida se o produto está disponível no período informado |
-| OP-04 | Iniciar locação| iniciarLocacao() | Sistema inicia uma locação com dados mínimos e regras aplicadas |
-| OP-05 | Verificar tipo de produto | obterTipoProduto() | Sistema identifica o tipo/categoria do produto (ex.: Automóvel, Eletrônico) |
-| OP-06 | Solicitar seleção de seguro | listarSegurosDisponiveis() | Sistema lista opções de seguro aplicáveis ao tipo de produto |
-| OP-07 | Associar seguro à locação | vincularSeguroNaLocacao() | Sistema associa seguro selecionado à locação |
-| OP-08 | Calcular valor do seguro da locação | calcularSeguroLocacao() | Sistema calcula valor total do seguro para o prazo da locação |
-| OP-09 | Registra locação com status aguardando pagamento | registrarLocacao() | Sistema persiste a locação com status inicial apropriado (ex.: “aguardando pagamento”) |
-| OP-10 | Disponibilidade do produto | notificarIndisponibilidade() | Sistema notifica o usuário sobre indisponibilidade e orienta próximos passos |
+**Operação:** consultarProduto()
 
----
+**Dados de entrada:**
+- idProduto: String
 
-## 3. Agrupamento de Operações por Entidade/Contexto
+**Dados de saída:**
+- Produto { idProduto, nome, precoDiario, categoria, status }
 
-As operações foram agrupadas conforme entidades do domínio e contextos lógicos, buscando **alta coesão** (responsabilidades relacionadas juntas) e **baixo acoplamento** (dependências mínimas entre serviços).
-
-### 3.1 Contexto: PRODUTO
-- OP-01: consultarProduto()
-- OP-03: verificarDisponibilidadeProduto()
-- OP-05: obterTipoProduto()
-
-### 3.2 Contexto: LOCAÇÃO (Processo/Orquestração)
-- OP-02: validarPrazoLocacao()
-- OP-04: iniciarLocacao()
-- OP-09: registrarLocacao()
-
-### 3.3 Contexto: SEGURO
-- OP-06: listarSegurosDisponiveis()
-- OP-07: calcularSeguroLocacao()
-- OP-08: vincularSeguroNaLocacao()
-
-### 3.4 Contexto: COMUNICAÇÃO (Notificações)
-- OP-10: notificarIndisponibilidade()
+**Descrição da lógica:**
+1. Validar formato do idProduto
+2. Consultar produto no repositório por ID
+3. Se encontrado, retornar dados do produto
+4. Se não encontrado, retornar erro "Produto inexistente"
 
 ---
 
-## 4. Definição dos Serviços
+**Operação:** verificarDisponibilidadeProduto()
 
-### 4.1 ProdutoService (Serviço de Entidade)
+**Dados de entrada:**
+- idProduto: String
+- dataInicio: Date
+- dataFim: Date
 
-**Objetivo:** encapsular operações sobre a entidade **Produto**, incluindo consulta de dados, identificação de tipo/categoria e verificação de disponibilidade, mantendo regras de negócio relativas ao catálogo e à agenda de locações do produto.
+**Dados de saída:**
+- Disponibilidade { disponivel: Boolean, motivo: String }
 
-#### Operação 4.1.1: consultarProduto(idProduto)
-- **Entrada:**  
-  - `idProduto: String`
-- **Saída:**  
-  - `Produto { idProduto, nome, precoDiario, categoria, status }`
-- **Fluxo Lógico:**
-  1. Validar formato do `idProduto`
-  2. Consultar produto por ID no repositório
-  3. Se não encontrado, retornar erro de “produto inexistente”
-  4. Retornar dados do produto
-
-#### Operação 4.1.2: verificarDisponibilidadeProduto(idProduto, dataInicio, dataFim)
-- **Entrada:**  
-  - `idProduto: String`  
-  - `dataInicio: Date`  
-  - `dataFim: Date`
-- **Saída:**  
-  - `Disponibilidade { disponivel: Boolean, motivo: String? }`
-- **Fluxo Lógico:**
-  1. Validar se `dataInicio <= dataFim`
-  2. Consultar locações existentes do produto no período
-  3. Verificar conflitos de datas (sobreposição)
-  4. Retornar `{disponivel: true}` se não houver conflito
-  5. Caso contrário, retornar `{disponivel: false, motivo: "Conflito de período"}`
-
-#### Operação 4.1.3: obterTipoProduto(idProduto)
-- **Entrada:**  
-  - `idProduto: String`
-- **Saída:**  
-  - `tipoProduto: String` (ex.: `"Automóvel"` ou `"Eletrônico"`)
-- **Fluxo Lógico:**
-  1. Consultar produto por ID
-  2. Ler campo `categoria/tipo`
-  3. Validar se o tipo está entre os valores reconhecidos
-  4. Retornar tipo do produto
+**Descrição da lógica:**
+1. Validar se dataInicio <= dataFim
+2. Consultar locações ativas do produto no período solicitado
+3. Verificar se há sobreposição de datas
+4. Se sem conflito, retornar { disponivel: true }
+5. Se houver conflito, retornar { disponivel: false, motivo: "Período indisponível" }
 
 ---
 
-### 4.2 LocacaoService (Serviço de Tarefa)
+**Operação:** obterTipoProduto()
 
-**Objetivo:** **orquestrar** o processo de locação, coordenando validação de prazo, verificação de disponibilidade do produto e registro final da locação com status inicial adequado. Este serviço caracteriza-se como **serviço de tarefa** por compor e coordenar regras e operações de múltiplos contextos (Produto, Seguro, Locação).
+**Dados de entrada:**
+- idProduto: String
 
-#### Operação 4.2.1: validarPrazoLocacao(dataInicio, dataFim)
-- **Entrada:**  
-  - `dataInicio: Date`  
-  - `dataFim: Date`
-- **Saída:**  
-  - `PrazoValidado { dataInicio, dataFim, diasLocacao }`
-- **Fluxo Lógico:**
-  1. Validar se `dataInicio` é maior ou igual à data atual
-  2. Validar se `dataFim` é maior que `dataInicio`
-  3. Calcular `diasLocacao`
-  4. Retornar objeto com dados validados
+**Dados de saída:**
+- tipoProduto: String (ex: "Automóvel" ou "Eletrônico")
 
-> Justificativa para existir como operação: o TO-BE normalmente permite o usuário **informar e validar** o prazo antes de efetivar a locação (por exemplo, para simulação de preço e prevenção de conflitos).
-
-#### Operação 4.2.2: iniciarLocacao(idUsuario, idProduto, dataInicio, dataFim)
-- **Entrada:**  
-  - `idUsuario: String`  
-  - `idProduto: String`  
-  - `dataInicio: Date`  
-  - `dataFim: Date`
-- **Saída:**  
-  - `LocacaoRascunho { idLocacao, idUsuario, idProduto, prazo, valorParcial, status }`
-- **Fluxo Lógico:**
-  1. Validar se o usuário existe e está autorizado (ex.: autenticado)
-  2. Executar `validarPrazoLocacao(dataInicio, dataFim)`
-  3. Chamar `ProdutoService.consultarProduto(idProduto)` para obter dados do produto
-  4. Chamar `ProdutoService.verificarDisponibilidadeProduto(idProduto, dataInicio, dataFim)`
-  5. Se indisponível:
-     - chamar `NotificacaoService.notificarIndisponibilidade(idProduto, dataInicio, dataFim)`
-     - retornar erro/resultado indicando indisponibilidade
-  6. Calcular `valorParcial = diasLocacao * precoDiario`
-  7. Criar estrutura de locação em estado “rascunho”
-  8. Definir status inicial como `"EM_PREENCHIMENTO"` (ou equivalente)
-  9. Retornar `LocacaoRascunho` com `idLocacao`
-
-#### Operação 4.2.3: registrarLocacao(idLocacao)
-- **Entrada:**  
-  - `idLocacao: String`
-- **Saída:**  
-  - `Locacao { idLocacao, usuario, produto, prazo, seguro?, valorTotal, status, dataRegistro }`
-- **Fluxo Lógico:**
-  1. Recuperar locação rascunho por `idLocacao`
-  2. Validar consistência: produto, usuário e prazo preenchidos
-  3. Se existir seguro vinculado, recomputar/validar valores (opcional)
-  4. Definir status como `"AGUARDANDO_PAGAMENTO"`
-  5. Registrar data/hora de criação
-  6. Persistir locação no banco de dados
-  7. Retornar locação registrada
+**Descrição da lógica:**
+1. Recuperar produto por ID
+2. Extrair campo categoria/tipo
+3. Validar se tipo é reconhecido no sistema
+4. Retornar tipo do produto
 
 ---
 
-### 4.3 SeguroService (Serviço de Entidade)
+### Serviço "LocacaoService"
 
-**Objetivo:** gerenciar a entidade **Seguro** (modalidades/coberturas) e sua aplicação em uma locação, incluindo listagem por tipo de produto, cálculo de prêmio e associação do seguro à locação.
+**Objetivo:** Orquestrar o processo de locação, coordenando validação de prazos, verificação de disponibilidade de produtos e registro da locação com status inicial apropriado.
 
-#### Operação 4.3.1: listarSegurosDisponiveis(tipoProduto)
-- **Entrada:**  
-  - `tipoProduto: String` (ex.: `"Automóvel"`, `"Eletrônico"`)
-- **Saída:**  
-  - `Array<Seguro> { idSeguro, nome, cobertura, premioDiario, descricao, tipoProduto }`
-- **Fluxo Lógico:**
-  1. Validar se `tipoProduto` é reconhecido
-  2. Consultar base de seguros
-  3. Filtrar seguros **ativos** e compatíveis com `tipoProduto`
-  4. Retornar lista de opções com detalhes
+**Operação:** validarPrazoLocacao()
 
-#### Operação 4.3.2: calcularSeguroLocacao(idSeguro, diasLocacao)
-- **Entrada:**  
-  - `idSeguro: String`  
-  - `diasLocacao: Number`
-- **Saída:**  
-  - `CalculoSeguro { idSeguro, premioTotal, premioDiario }`
-- **Fluxo Lógico:**
-  1. Validar `diasLocacao > 0`
-  2. Consultar seguro por ID
-  3. Calcular `premioTotal = diasLocacao * premioDiario`
-  4. Retornar cálculo do seguro
+**Dados de entrada:**
+- dataInicio: Date
+- dataFim: Date
 
-#### Operação 4.3.3: vincularSeguroNaLocacao(idLocacao, idSeguro)
-- **Entrada:**  
-  - `idLocacao: String`  
-  - `idSeguro: String`
-- **Saída:**  
-  - `LocacaoAtualizada { idLocacao, idSeguro, premioTotal, valorTotal }`
-- **Fluxo Lógico:**
-  1. Validar se locação existe e está em status que permite alteração (ex.: `"EM_PREENCHIMENTO"`)
-  2. Obter produto da locação e seu tipo (via dados da locação ou consulta ao ProdutoService)
-  3. Validar compatibilidade: seguro aplicável ao tipo de produto
-  4. Calcular prêmio total (`calcularSeguroLocacao`)
-  5. Associar seguro à locação
-  6. Atualizar `valorTotal = valorParcial + premioTotal`
-  7. Persistir atualização (ou manter em rascunho, conforme projeto)
-  8. Retornar dados da locação atualizada
+**Dados de saída:**
+- PrazoValidado { dataInicio, dataFim, diasLocacao }
 
-> Observação de boas práticas: evita-se dependência circular entre `SeguroService` e `LocacaoService`. A atualização do agregado “Locação” pode ser feita pelo próprio `LocacaoService` (orquestrador) ou por repositório compartilhado, mas **sem** exigir que `SeguroService` “dependa” de `LocacaoService`.
+**Descrição da lógica:**
+1. Validar se dataInicio >= data atual
+2. Validar se dataFim > dataInicio
+3. Calcular quantidade de dias de locação
+4. Retornar objeto com dados validados
 
 ---
 
-### 4.4 NotificacaoService (Serviço Utilitário)
+**Operação:** iniciarLocacao()
 
-**Objetivo:** oferecer mecanismos transversais de **comunicação/notificação** reutilizáveis por diferentes serviços, padronizando mensagens e registros de evento (log/auditoria).
+**Dados de entrada:**
+- idUsuario: String
+- idProduto: String
+- dataInicio: Date
+- dataFim: Date
 
-#### Operação 4.4.1: notificarIndisponibilidade(idProduto, dataInicio, dataFim)
-- **Entrada:**  
-  - `idProduto: String`  
-  - `dataInicio: Date`  
-  - `dataFim: Date`
-- **Saída:**  
-  - `Notificacao { mensagem: String, codigo: String, nivel: String, dataHora: Date }`
-- **Fluxo Lógico:**
-  1. Formatar mensagem com dados do produto e período solicitado
-  2. Gerar código de notificação (ex.: `PRODUTO_INDISPONIVEL`)
-  3. Registrar evento em log/auditoria
-  4. Retornar notificação estruturada para exibição/uso pela interface
+**Dados de saída:**
+- LocacaoRascunho { idLocacao, idUsuario, idProduto, prazo, valorParcial, status }
+
+**Descrição da lógica:**
+1. Validar se usuário existe e está autenticado
+2. Chamar validarPrazoLocacao(dataInicio, dataFim)
+3. Chamar ProdutoService.consultarProduto(idProduto)
+4. Chamar ProdutoService.verificarDisponibilidadeProduto(idProduto, dataInicio, dataFim)
+5. Se indisponível, chamar NotificacaoService.notificarIndisponibilidade() e retornar erro
+6. Calcular valorParcial = diasLocacao × precoDiario
+7. Criar locação em estado "EM_PREENCHIMENTO"
+8. Retornar LocacaoRascunho com idLocacao gerado
 
 ---
 
-##5. Diagrama de Dependências (sem ciclo)
+**Operação:** registrarLocacao()
 
-```
-┌────��─────────────────────────────────────────────┐
-│      LocacaoService (Orquestrador Principal)     │
-│                                                  │
-│  - validarPrazoLocacao()                         │
-│  - iniciarLocacao()                              │
-│  - registrarLocacao()                            │
-└───────────────┬───────────────────┬──────────────┘
-                │                   │
-         requer │                   │ requer (quando aplicável)
-                ▼                   ▼
-     ┌─────────────────────┐  ┌──────────────────────┐
-     │ ProdutoService       │  │ SeguroService         │
-     │ (Entidade)           │  │ (Entidade)            │
-     │ - consultarProduto() │  │ - listarSeguros...()  │
-     │ - verificarDisp...() │  │ - calcularSeguro...() │
-     │ - obterTipo...()     │  │ - vincularSeguro...() │
-     └──────���────┬─────────┘  └──────────────────────┘
-                 │
-                 │ (opcional)
-                 ▼
-     ┌──────────────────────────────┐
-     │ NotificacaoService            │
-     │ (Utilitário/Transversal)      │
-     │ - notificarIndisponibilidade()│
-     └──────────────────────────────┘
-```
+**Dados de entrada:**
+- idLocacao: String
 
+**Dados de saída:**
+- Locacao { idLocacao, usuario, produto, prazo, seguro, valorTotal, status, dataRegistro }
+
+**Descrição da lógica:**
+1. Recuperar locação rascunho por idLocacao
+2. Validar se todos os dados obrigatórios estão preenchidos (produto, usuário, prazo)
+3. Recomputar valorTotal (com seguro, se houver)
+4. Definir status como "AGUARDANDO_PAGAMENTO"
+5. Registrar data/hora de criação
+6. Persistir locação no banco de dados
+7. Retornar locação registrada
+
+---
+
+### Serviço "SeguroService"
+
+**Objetivo:** Gerenciar modalidades de seguro para produtos de locação e sua associação com locações, mantendo cálculos de prêmios e cobertura.
+
+**Operação:** listarSegurosDisponiveis()
+
+**Dados de entrada:**
+- tipoProduto: String
+
+**Dados de saída:**
+- Array<Seguro> { idSeguro, nome, cobertura, premioDiario, descricao, tipoProduto }
+
+**Descrição da lógica:**
+1. Validar se tipoProduto é reconhecido
+2. Consultar base de seguros
+3. Filtrar seguros ativos e compatíveis com tipoProduto
+4. Retornar lista com detalhes de cada opção
+
+---
+
+**Operação:** calcularSeguroLocacao()
+
+**Dados de entrada:**
+- idSeguro: String
+- diasLocacao: Number
+
+**Dados de saída:**
+- CalculoSeguro { idSeguro, premioTotal, premioDiario }
+
+**Descrição da lógica:**
+1. Validar se diasLocacao > 0
+2. Recuperar dados do seguro por ID
+3. Calcular premioTotal = diasLocacao × premioDiario
+4. Retornar cálculo do seguro
+
+---
+
+**Operação:** vincularSeguroNaLocacao()
+
+**Dados de entrada:**
+- idLocacao: String
+- idSeguro: String
+
+**Dados de saída:**
+- LocacaoAtualizada { idLocacao, idSeguro, premioTotal, valorTotal }
+
+**Descrição da lógica:**
+1. Validar se locação existe e está em status "EM_PREENCHIMENTO"
+2. Validar compatibilidade entre seguro e tipo de produto da locação
+3. Chamar calcularSeguroLocacao() para obter prêmio
+4. Associar seguro à locação
+5. Atualizar valorTotal = valorParcial + premioTotal
+6. Persistir alteração na locação
+7. Retornar locação atualizada
+
+---
+
+### Serviço "NotificacaoService"
+
+**Objetivo:** Fornecer mecanismos transversais de comunicação e notificação utilizáveis por diferentes serviços, padronizando mensagens e registros de auditoria.
+
+**Operação:** notificarIndisponibilidade()
+
+**Dados de entrada:**
+- idProduto: String
+- dataInicio: Date
+- dataFim: Date
+
+**Dados de saída:**
+- Notificacao { mensagem: String, codigo: String, nivel: String, dataHora: Date }
+
+**Descrição da lógica:**
+1. Formatar mensagem com dados do produto e período solicitado
+2. Gerar código de notificação (ex: "PRODUTO_INDISPONIVEL")
+3. Definir nível de severidade (ex: "INFO")
+4. Registrar evento em log/auditoria
+5. Retornar notificação estruturada
+
+---
