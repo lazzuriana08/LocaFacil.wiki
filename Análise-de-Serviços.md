@@ -198,19 +198,58 @@ As operações foram agrupadas conforme as entidades e contextos lógicos do dom
 - Parâmetros e retornos com tipos claramente identificados
 
 ---
-
 ## 8. Dependências entre Serviços
 
-LocacaoService
-├─ depende de: ProdutoService (para verificar disponibilidade)
-└─ depende de: SeguroService (para vincular seguro quando necessário)
-SeguroService
-├─ depende de: LocacaoService (para atualizar valor total)
-└─ depende de: ProdutoService (para validar tipo de produto)
-NotificacaoService
-└─ dependências: Nenhuma (serviço transversal)
-ProdutoService
-└─ dependências: Nenhuma (independente)
+### LocacaoService
+- **Depende de:** ProdutoService (para verificar disponibilidade)
+- **Depende de:** SeguroService (para vincular seguro quando necessário)
+
+### SeguroService
+- **Depende de:** LocacaoService (para atualizar valor total)
+- **Depende de:** ProdutoService (para validar tipo de produto)
+
+### NotificacaoService
+- **Dependências:** Nenhuma (serviço transversal)
+
+### ProdutoService
+- **Dependências:** Nenhuma (independente)
+
+#### Diagrama de Dependências
+
+```
+┌──────────────────────────────────────────────────┐
+│      LocacaoService (Orquestrador Principal)     │
+│                                                  │
+│  - informarPrazo()                               │
+│  - iniciarLocacao()                              │
+│  - registrarLocacao()                            │
+└────────────────┬──────────────────┬──────────────┘
+                 │                  │
+          requer │                  │ requer
+                 ▼                  ▼
+    ┌────────────────────┐   ┌──────────────────────┐
+    │ ProdutoService     │   │ SeguroService        │
+    │ (Entidade)         │   │ (Entidade)           │
+    │                    │   │                      │
+    │ - selecionar()     │   │ - listarOpcoes()     │
+    │ - verificar()      │   │ - vincular()         │
+    │ - obterTipo()      │   │                      │
+    │                    │   │ requer ─────────────►│
+    │ ✓ Independente     │   └──────────────────────┘
+    └────────────────────┘           ▲
+                                     │ requer
+                                     │
+
+┌────────────────────────────────────┐
+│   NotificacaoService               │
+│   (Serviço Utilitário/Transversal) │
+│                                    │
+│   - notificarIndisponibilidade()   │
+│                                    │
+│   ✓ Sem dependências               │
+│   ✓ Reutilizável                   │
+└────────────────────────────────────┘
+```
 
 ---
 
