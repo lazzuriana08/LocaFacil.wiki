@@ -200,3 +200,27 @@ As operações foram agrupadas conforme as entidades e contextos lógicos do dom
 ---
 
 ## 8. Dependências entre Serviços
+
+LocacaoService
+├─ depende de: ProdutoService (para verificar disponibilidade)
+└─ depende de: SeguroService (para vincular seguro quando necessário)
+SeguroService
+├─ depende de: LocacaoService (para atualizar valor total)
+└─ depende de: ProdutoService (para validar tipo de produto)
+NotificacaoService
+└─ dependências: Nenhuma (serviço transversal)
+ProdutoService
+└─ dependências: Nenhuma (independente)
+
+---
+---
+
+## 9. Conclusão
+
+A análise de serviços realizada para o sistema LocaFácil resultou na definição de quatro serviços bem delimitados, que cobrem todas as operações do processo TO-BE "Realizar Locação". Esta estruturação segue os princípios de ESBC, promovendo modularidade, reutilização, coesão e baixo acoplamento entre componentes. Os serviços definem contratos claros de entrada/saída e fluxos lógicos, facilitando tanto a implementação quanto a evolução futura do sistema.
+
+---
+
+## Documento Completo
+
+Para visualizar a análise completa com formatação detalhada, consulte o arquivo **Analise_Servicos_LocaFacil.docx** no repositório.
