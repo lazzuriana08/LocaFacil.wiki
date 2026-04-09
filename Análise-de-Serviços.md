@@ -31,22 +31,22 @@ Com base no diagrama BPMN do processo TO-BE (“Realizar Locação”), foram id
 As operações foram agrupadas conforme entidades do domínio e contextos lógicos, buscando **alta coesão** (responsabilidades relacionadas juntas) e **baixo acoplamento** (dependências mínimas entre serviços).
 
 ### 3.1 Contexto: PRODUTO
-- OP-01: consultarProduto
-- OP-03: verificarDisponibilidadeProduto
-- OP-05: obterTipoProduto
+- OP-01: consultarProduto()
+- OP-03: verificarDisponibilidadeProduto()
+- OP-05: obterTipoProduto()
 
 ### 3.2 Contexto: LOCAÇÃO (Processo/Orquestração)
-- OP-02: validarPrazoLocacao
-- OP-04: iniciarLocacao
-- OP-09: registrarLocacao
+- OP-02: validarPrazoLocacao()
+- OP-04: iniciarLocacao()
+- OP-09: registrarLocacao()
 
 ### 3.3 Contexto: SEGURO
-- OP-06: listarSegurosDisponiveis
-- OP-07: calcularSeguroLocacao
-- OP-08: vincularSeguroNaLocacao
+- OP-06: listarSegurosDisponiveis()
+- OP-07: calcularSeguroLocacao()
+- OP-08: vincularSeguroNaLocacao()
 
 ### 3.4 Contexto: COMUNICAÇÃO (Notificações)
-- OP-10: notificarIndisponibilidade
+- OP-10: notificarIndisponibilidade()
 
 ---
 
@@ -215,65 +215,7 @@ As operações foram agrupadas conforme entidades do domínio e contextos lógic
 
 ---
 
-## 5. Classificação dos Serviços
-
-| Serviço | Tipo | Justificativa |
-|---|---|---|
-| **ProdutoService** | Entidade | Encapsula regras e operações da entidade “Produto” (consulta, disponibilidade, tipo) |
-| **LocacaoService** | Tarefa | Orquestra o processo de locação e coordena chamadas a Produto/Notificação e persistência da Locação |
-| **SeguroService** | Entidade | Encapsula regras e operações da entidade “Seguro” e sua aplicação à locação |
-| **NotificacaoService** | Utilitário | Funcionalidade transversal reutilizável (comunicação, logs) sem pertencer a uma única entidade |
-
----
-
-## 6. Mapeamento de Operações para Serviços
-
-| ID | Operação | Serviço | Tipo de Serviço |
-|---|---|---|---|
-| OP-01 | consultarProduto | ProdutoService | Entidade |
-| OP-02 | validarPrazoLocacao | LocacaoService | Tarefa |
-| OP-03 | verificarDisponibilidadeProduto | ProdutoService | Entidade |
-| OP-04 | iniciarLocacao | LocacaoService | Tarefa |
-| OP-05 | obterTipoProduto | ProdutoService | Entidade |
-| OP-06 | listarSegurosDisponiveis | SeguroService | Entidade |
-| OP-07 | calcularSeguroLocacao | SeguroService | Entidade |
-| OP-08 | vincularSeguroNaLocacao | SeguroService | Entidade |
-| OP-09 | registrarLocacao | LocacaoService | Tarefa |
-| OP-10 | notificarIndisponibilidade | NotificacaoService | Utilitário |
-
----
-
-## 7. Boas Práticas de Agrupamento e Nomenclatura
-
-### 7.1 Agrupamento por Entidade e Contexto
-- Operações foram agrupadas por **entidades do domínio** (Produto, Seguro) e por **processo de negócio** (Locação como orquestração).
-- Serviços mantêm **alta coesão** (responsabilidades próximas) e **baixo acoplamento** (menos dependências).
-
-### 7.2 Nomenclatura
-- Serviços com sufixo **Service** (`ProdutoService`, `LocacaoService`, etc.).
-- Operações com padrão **verbo + objeto** (`consultarProduto`, `verificarDisponibilidadeProduto`, `registrarLocacao`).
-- Evita-se nomear operação como ação do usuário (“selecionar produto”); em vez disso, nomeia-se a ação do **sistema** (“consultar produto”, “iniciar locação”).
-
----
-
-## 8. Dependências entre Serviços (Visão Ajustada)
-
-### LocacaoService
-- **Depende de:** ProdutoService (consulta e disponibilidade)
-- **Depende de:** NotificacaoService (comunicação de indisponibilidade)
-- **Pode depender de:** SeguroService (quando o processo exigir seguro)
-
-### SeguroService
-- **Depende de:** ProdutoService (apenas para validação de compatibilidade por tipo, se necessário)  
-  > Alternativa: obter tipo via dados já presentes na locação para reduzir dependência.
-
-### ProdutoService
-- **Dependências:** nenhuma (dentro do domínio descrito)
-
-### NotificacaoService
-- **Dependências:** nenhuma (transversal)
-
-#### Diagrama de Dependências (sem ciclo)
+##5. Diagrama de Dependências (sem ciclo)
 
 ```
 ┌────��─────────────────────────────────────────────┐
