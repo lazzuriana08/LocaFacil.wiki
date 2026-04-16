@@ -268,53 +268,7 @@ C_Seguro -. "requer obterTipoProduto()" .-> C_Produto
  
 ---
  
-## 9. Boas Práticas de Agrupamento e Nomenclatura
- 
-### 9.1 Agrupamento por Entidade e Contexto
- 
-✅ Operações foram agrupadas por **entidades do domínio** (Produto, Seguro) e por **processo de negócio** (Locação como orquestração)  
-✅ Serviços mantêm **alta coesão** (responsabilidades próximas) e **baixo acoplamento** (menos dependências)  
-✅ Evita-se dispersão de responsabilidades entre múltiplos serviços  
-✅ Facilita evolução e manutenção independente de cada serviço  
- 
-### 9.2 Nomenclatura
- 
-✅ Serviços nomeados com sufixo **Service** (`ProdutoService`, `LocacaoService`, `SeguroService`)  
-✅ Operações nomeadas com padrão **verbo no infinitivo + objeto** (`consultarProduto`, `verificarDisponibilidade`)  
-✅ Nomes descritivos em português, alinhados com o domínio do negócio  
-✅ Parâmetros e retornos com tipos claramente identificados  
-✅ Evita-se nomear operação como ação do usuário ("selecionar produto"); em vez disso, nomeia-se a ação do **sistema** ("consultar produto", "iniciar locação")  
- 
-### 9.3 Separação de Responsabilidades
- 
-✅ Cada serviço responsável por uma entidade ou contexto bem definido  
-✅ Serviços de entidade encapsulam regras de negócio específicas  
-✅ Serviço de tarefa (orquestrador) coordena múltiplos serviços  
-✅ Facilita testes, reutilização e evolução do sistema  
- 
----
- 
-## 10. Conclusão
- 
-A análise de serviços para o processo **"Realizar Locação"** do sistema **LocaFácil** identificou **9 operações candidatas**, agrupadas em **3 serviços principais**, seguindo as boas práticas de **Engenharia de Software Baseada em Componentes (ESBC)**. 
- 
-O design dos serviços apresenta:
- 
-- ✅ **Alta Coesão:** Cada serviço agrupa operações relacionadas à mesma entidade ou contexto
-- ✅ **Baixo Acoplamento:** Dependências claras e bem definidas entre serviços
-- ✅ **Responsabilidades Bem Definidas:** Cada serviço possui objetivo claro e operações específicas
-- ✅ **Facilidade de Manutenção:** Alterações em um serviço não afetam os demais (isolamento)
-- ✅ **Reutilização:** Serviços podem ser integrados em outros contextos do sistema
-Esta arquitetura fornece uma base sólida para a implementação das funcionalidades do sistema, facilitando a evolução contínua e a incorporação de novos requisitos.
- 
----
- 
-## 📄 Documentos Relacionados
- 
-- **[Modelagem de Processo](./Modelagem-de-Processo-e-Especificação-de-Requisitos)** - Diagrama BPMN e requisitos funcionais
-- **[Diagramas de Componentes](./Diagramas-de-Componentes)** - Arquitetura de componentes e interfaces
-- **[Home](./Home)** - Visão geral do projeto LocaFácil
----
+
  
 ## 👥 Autores
  
