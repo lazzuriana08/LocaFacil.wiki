@@ -469,192 +469,15 @@ SeguroRepository
  
 ---
  
-## 4. Contrato de Serviço: PagamentoService
  
-### 4.1 Objetivo do Serviço
- 
-| Campo | Descrição |
-|:---|:---|
-| **Serviço** | PagamentoService |
-| **Tipo** | Serviço de Integração (Externo) |
-| **Objetivo** | Gerenciar transações financeiras e comunicação com gateway de pagamento, processando e confirmando pagamentos de locações. |
-| **Responsabilidade** | Coordenar com gateway externo (ex.: Stripe, PayPal); atualizar status de locação; manter registro de transações. |
- 
----
- 
-### 4.2 Esquemas de Mensagens
- 
-#### Mensagem: Pagamento
- 
-```
-<<Mensagem>>
-Pagamento
-- idPagamento: String (UUID)
-- idLocacao: String (UUID)
-- valorPagamento: Decimal
-- metodoPagamento: String (enum: "CREDITO", "DEBITO", "PIX", "BOLETO")
-- status: String (enum: "PENDENTE", "PROCESSANDO", "APROVADO", "RECUSADO", "REEMBOLSADO")
-- dataProcessamento: DateTime
-- dataAprovacao: DateTime (opcional)
-- numeroTransacao: String
-- descricaoRecusa: String (opcional)
-```
- 
-#### Mensagem: DadosPagamento
- 
-```
-<<Mensagem>>
-DadosPagamento
-- metodoPagamento: String (enum: "CREDITO", "DEBITO", "PIX", "BOLETO")
-- numeroParcelas: Integer (opcional, para cartão crédito)
-- dados: Object (estrutura varia conforme método)
-```
- 
-#### Mensagem: ConfirmacaoPagamento
- 
-```
-<<Mensagem>>
-ConfirmacaoPagamento
-- idPagamento: String (UUID)
-- statusPagamento: String (enum: "APROVADO", "RECUSADO", "PENDENTE")
-- numeroTransacao: String
-- dataAprovacao: DateTime
-```
- 
-#### Mensagem: RequisicaoPagamento
- 
-```
-<<Mensagem>>
-RequisicaoPagamento
-- idLocacao: String (UUID)
-- valorPagamento: Decimal
-- dadosPagamento: DadosPagamento
-```
- 
-#### Mensagem: ComprovanteReembolso
- 
-```
-<<Mensagem>>
-ComprovanteReembolso
-- idPagamentoOriginal: String (UUID)
-- idReembolso: String (UUID)
-- valorReembolso: Decimal
-- dataReembolso: DateTime
-- statusReembolso: String (enum: "PROCESSANDO", "APROVADO", "FALHOU")
-```
- 
----
- 
-### 4.3 Interface do Serviço
- 
-```
-<<Interface>>
-PagamentoService
- 
-+ processarPagamento(idLocacao: String, dadosPagamento: DadosPagamento): Pagamento
-+ confirmarPagamento(idPagamento: String): ConfirmacaoPagamento
-+ consultarStatusPagamento(idPagamento: String): Pagamento
-+ solicitarReembolso(idPagamento: String): ComprovanteReembolso
-+ listarPagamentosLocacao(idLocacao: String): List<Pagamento>
-```
- 
-#### Detalhamento de Operações
- 
-| Operação | Parâmetros de Entrada | Dados de Saída | Descrição |
-|:---|:---|:---|:---|
-| **processarPagamento** | `idLocacao: String`<br>`dadosPagamento: DadosPagamento` | `Pagamento` | Envia requisição de pagamento ao gateway. |
-| **confirmarPagamento** | `idPagamento: String` | `ConfirmacaoPagamento` | Recebe e processa confirmação de pagamento aprovado. |
-| **consultarStatusPagamento** | `idPagamento: String` | `Pagamento` | Consulta status atual de um pagamento. |
-| **solicitarReembolso** | `idPagamento: String` | `ComprovanteReembolso` | Solicita reembolso para pagamento aprovado. |
-| **listarPagamentosLocacao** | `idLocacao: String` | `List<Pagamento>` | Retorna histórico de pagamentos de uma locação. |
- 
----
- 
-### 4.4 Políticas de Serviço
- 
-| Política | Descrição |
-|:---|:---|
-| **Autenticação** | OAuth 2.0 com Token JWT + API Key de gateway obrigatório. Comunicação server-to-server apenas. |
-| **Autorização (RBAC)** | - **CLIENTE**: consultar status de seus próprios pagamentos<br>- **ATENDENTE**: processar pagamentos, consultar, solicitar reembolso<br>- **ADMINISTRADOR**: acesso completo + configuração de gateway |
-| **Criptografia** | HTTPS obrigatório (TLS 1.3+). Criptografia de dados sensíveis (cartão) usando PCI DSS nível 1. |
-| **PCI DSS** | Conformidade completa com PCI Data Security Standard. Dados de cartão **nunca** armazenados em servidor próprio. |
-| **Rate Limiting** | 200 requisições por minuto por gateway (limite conservador para transações). |
-| **Validação de Entrada** | Validação de CPF, valor > 0, método de pagamento válido. |
-| **Idempotência** | Requisições de pagamento são idempotentes usando idempotency-key. |
-| **Timeout** | 60 segundos para timeout de operação (timeout maior para gateway externo). |
-| **Notificação** | Webhooks do gateway processados de forma assíncrona com fila de retentativas. |
- 
----
- 
-### 4.5 SLA (Service Level Agreement)
- 
-| Métrica | Especificação |
-|:---|:---|
-| **Disponibilidade** | 99,9% em operação contínua (excetuando indisponibilidade do gateway externo) |
-| **Tempo de Resposta** | Até 2s (p95); até 5s (p99) — tempo para resposta do gateway pode variar |
-| **Taxa de Sucesso** | 98% das requisições processadas com sucesso (inclui recusas legítimas) |
-| **Capacidade de Processamento** | 200 transações por minuto |
-| **Processamento de Webhook** | Entrega garantida em até 30 segundos com retentativas exponenciais |
-| **Recuperação de Falhas** | Fila de retry automática com até 5 tentativas em caso de falha temporária |
-| **Segurança de Dados** | Conformidade PCI DSS nível 1; criptografia end-to-end |
-| **Suporte Técnico** | 24/7 para questões críticas de pagamento; horário comercial para suporte padrão |
-| **Reembolso** | Processamento em até 5 dias úteis (conforme gateway) |
-| **SLA Window** | 24h por dia, 7 dias por semana |
-| **Penalidade** | Redução de 5% do custo por cada 1% abaixo da disponibilidade garantida |
- 
----
- 
-### 4.6 Realização de Serviço
- 
-```
-<<Interface>>
-PagamentoService
- 
-+ processarPagamento(idLocacao: String, dadosPagamento: DadosPagamento): Pagamento
-+ confirmarPagamento(idPagamento: String): ConfirmacaoPagamento
-+ consultarStatusPagamento(idPagamento: String): Pagamento
-↑
-Implementação (Realização)
- 
-PagamentoServiceImpl
-- pagamentoRepository: PagamentoRepository
-- locacaoService: LocacaoService
-- gatewayAdapter: GatewayPagamentoAdapter
-- auditService: AuditService
-- notificacaoService: NotificacaoService
- 
-+ processarPagamento(idLocacao: String, dadosPagamento: DadosPagamento): Pagamento
-+ confirmarPagamento(idPagamento: String): ConfirmacaoPagamento
-+ consultarStatusPagamento(idPagamento: String): Pagamento
-↓
-Integrações
- 
-Uses: LocacaoService (consultar/atualizar locação)
-Uses: GatewayPagamentoAdapter (Stripe/PayPal)
-Uses: AuditService (registrar transações)
- 
-<<Adapter>>
-GatewayPagamentoAdapter
-+ processarTransacao(dadosPagamento: DadosPagamento): TransacaoGateway
-+ consultarTransacao(numeroTransacao: String): StatusTransacao
-+ processarReembolso(numeroTransacao: String): StatusReembolso
- 
-<<ExternalSystem>>
-Gateway Pagamento Externo
-(Stripe, PayPal, etc)
-```
- 
----
  
 ## 5. Matriz de Dependências entre Serviços
  
 | Serviço Consumidor | Serviço Fornecedor | Tipo de Dependência | Descrição |
 |:---|:---|:---|:---|
-| **LocacaoService** | ProdutoService | Consulta e Validação | Requer `consultarProduto()` e `verificarDisponibilidade()` |
-| **LocacaoService** | SeguroService | Associação (Opcional) | Requer `vincularSeguro()` quando produto é automóvel |
-| **LocacaoService** | PagamentoService | Orquestração | Coordena fluxo de pagamento após registro |
-| **SeguroService** | ProdutoService | Validação (Opcional) | Requer `obterTipoProduto()` para validar compatibilidade |
-| **PagamentoService** | LocacaoService | Consulta e Atualização | Requer dados de locação e atualiza status |
+| **LocacaoService** | ProdutoService | Consulta e Validação | Requer `consultarProduto()` e `verificarDisponibilidadeProduto()` |
+| **LocacaoService** | SeguroService | Associação (Opcional) | Requer `listarSegurosDisponiveis()` e `vincularSeguroNaLocacao()` quando produto é automóvel |
+| **SeguroService** | ProdutoService | Validação (Opcional) | Requer `obterTipoProduto()` para validar compatibilidade de seguro com tipo de produto |
  
 ---
  
@@ -664,17 +487,18 @@ Gateway Pagamento Externo
 Usuário → LocacaoService: iniciarLocacao(idProduto, dataInicio, dataFim)
 LocacaoService → ProdutoService: consultarProduto(idProduto)
 ProdutoService → LocacaoService: Produto
-LocacaoService → ProdutoService: verificarDisponibilidade(idProduto, dataInicio, dataFim)
+LocacaoService → ProdutoService: verificarDisponibilidadeProduto(idProduto, dataInicio, dataFim)
 ProdutoService → LocacaoService: Disponibilidade
 LocacaoService → SeguroService: listarSegurosDisponiveis(tipoProduto)
+SeguroService → ProdutoService: obterTipoProduto(idProduto)
+ProdutoService → SeguroService: TipoProduto
 SeguroService → LocacaoService: List<Seguro>
+Usuário → LocacaoService: vincularSeguroNaLocacao(idLocacao, idSeguro)
+LocacaoService → SeguroService: vincularSeguroNaLocacao(idLocacao, idSeguro)
+SeguroService → SeguroService: calcularSeguroLocacao(idSeguro, diasLocacao)
+SeguroService → LocacaoService: VinculoSeguro (prêmio calculado)
 LocacaoService → LocacaoService: registrarLocacao(idLocacao)
 LocacaoService → Usuário: Locacao (status: AGUARDANDO_PAGAMENTO)
-Usuário → PagamentoService: processarPagamento(idLocacao, dadosPagamento)
-PagamentoService → PagamentoService: processarTransacao(gatewayAdapter)
-PagamentoService → PagamentoService: confirmarPagamento(idPagamento)
-PagamentoService → LocacaoService: atualizar status para PAGA
-PagamentoService → Usuário: ConfirmacaoPagamento
 ```
  
 ---
@@ -695,7 +519,7 @@ PagamentoService → Usuário: ConfirmacaoPagamento
  
 ✅ **Visibilidade**: Documentação completa de interfaces, SLAs e políticas; fácil descoberta de serviços.
  
-✅ **Capacidade de Composição**: Serviços podem ser combinados (ex.: LocacaoService orquestra Produto + Seguro + Pagamento).
+✅ **Capacidade de Composição**: Serviços podem ser combinados (ex.: LocacaoService orquestra ProdutoService + SeguroService).
  
 ✅ **Independência de Estado**: Serviços são stateless ou mantêm seu próprio estado isolado.
  
