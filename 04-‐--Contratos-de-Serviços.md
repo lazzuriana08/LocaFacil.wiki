@@ -19,74 +19,57 @@
  
 ### 1.2 Esquemas de Mensagens
  
-#### Mensagem: Produto
- 
-```
-<<Mensagem>>
-Produto
-- idProduto: String (UUID)
-- nome: String
-- descricao: String
-- categoria: String (enum: "Automóvel", "Eletrônico")
-- precoDiario: Decimal
-- status: String (enum: "ATIVO", "INATIVO", "DESCONTINUADO")
-- dataRegistro: Date
-- imagemUrl: String
-```
- 
-#### Mensagem: Disponibilidade
- 
-```
-<<Mensagem>>
-Disponibilidade
-- disponivel: Boolean
-- motivo: String (opcional)
-- proximaDisponibilidade: Date (opcional)
-```
- 
-#### Mensagem: TipoProduto
- 
-```
-<<Mensagem>>
-TipoProduto
-- tipo: String (enum: "Automóvel", "Eletrônico")
-- descricao: String
-```
- 
-#### Mensagem: RequisicaoDisponibilidade
- 
-```
-<<Mensagem>>
-RequisicaoDisponibilidade
-- idProduto: String (UUID)
-- dataInicio: Date
-- dataFim: Date
-```
- 
-#### Mensagem: ErroServico
- 
-```
-<<Mensagem>>
-ErroServico
-- codigo: String
-- mensagem: String
-- detalhes: String (opcional)
-- timestamp: DateTime
+```mermaid
+classDiagram
+    class Produto {
+        String idProduto
+        String nome
+        String descricao
+        String categoria
+        Decimal precoDiario
+        String status
+        Date dataRegistro
+        String imagemUrl
+    }
+    
+    class Disponibilidade {
+        Boolean disponivel
+        String motivo
+        Date proximaDisponibilidade
+    }
+    
+    class TipoProduto {
+        String tipo
+        String descricao
+    }
+    
+    class RequisicaoDisponibilidade {
+        String idProduto
+        Date dataInicio
+        Date dataFim
+    }
+    
+    class ErroServico {
+        String codigo
+        String mensagem
+        String detalhes
+        DateTime timestamp
+    }
 ```
  
 ---
  
 ### 1.3 Interface do Serviço
  
-```
-<<Interface>>
-ProdutoService
- 
-+ consultarProduto(idProduto: String): Produto
-+ verificarDisponibilidadeProduto(idProduto: String, dataInicio: Date, dataFim: Date): Disponibilidade
-+ obterTipoProduto(idProduto: String): TipoProduto
-+ listarProdutosAtivos(): List<Produto>
-+ listarProdutosPorCategoria(categoria: String): List<Produto>
+```mermaid
+classDiagram
+    class ProdutoService {
+        +consultarProduto(idProduto: String) Produto
+        +verificarDisponibilidadeProduto(idProduto: String, dataInicio: Date, dataFim: Date) Disponibilidade
+        +obterTipoProduto(idProduto: String) TipoProduto
+        +listarProdutosAtivos() List~Produto~
+        +listarProdutosPorCategoria(categoria: String) List~Produto~
+    }
 ```
  
 #### Detalhamento de Operações
@@ -132,31 +115,30 @@ ProdutoService
  
 ### 1.6 Realização de Serviço
  
-```
-<<Interface>>
-ProdutoService
- 
-+ consultarProduto(idProduto: String): Produto
-+ verificarDisponibilidadeProduto(idProduto: String, dataInicio: Date, dataFim: Date): Disponibilidade
-+ obterTipoProduto(idProduto: String): TipoProduto
-↑
-Implementação (Realização)
- 
-ProdutoServiceImpl
-- produtoRepository: ProdutoRepository
-- logService: LogService
- 
-+ consultarProduto(idProduto: String): Produto
-+ verificarDisponibilidadeProduto(idProduto: String, dataInicio: Date, dataFim: Date): Disponibilidade
-+ obterTipoProduto(idProduto: String): TipoProduto
-↓
-Acesso a Dados
- 
-<<Repository>>
-ProdutoRepository
-+ findById(idProduto: String): Produto
-+ findByCategoria(categoria: String): List<Produto>
-+ findAll(): List<Produto>
+```mermaid
+classDiagram
+    class ProdutoService {
+        +consultarProduto(idProduto: String) Produto
+        +verificarDisponibilidadeProduto(idProduto: String, dataInicio: Date, dataFim: Date) Disponibilidade
+        +obterTipoProduto(idProduto: String) TipoProduto
+    }
+    
+    class ProdutoServiceImpl {
+        -produtoRepository: ProdutoRepository
+        -logService: LogService
+        +consultarProduto(idProduto: String) Produto
+        +verificarDisponibilidadeProduto(idProduto: String, dataInicio: Date, dataFim: Date) Disponibilidade
+        +obterTipoProduto(idProduto: String) TipoProduto
+    }
+    
+    class ProdutoRepository {
+        +findById(idProduto: String) Produto
+        +findByCategoria(categoria: String) List~Produto~
+        +findAll() List~Produto~
+    }
+    
+    ProdutoService <|.. ProdutoServiceImpl
+    ProdutoServiceImpl --> ProdutoRepository
 ```
  
 ---
@@ -176,70 +158,57 @@ ProdutoRepository
  
 ### 2.2 Esquemas de Mensagens
  
-#### Mensagem: Locacao
- 
-```
-<<Mensagem>>
-Locacao
-- idLocacao: String (UUID)
-- idUsuario: String (UUID)
-- idProduto: String (UUID)
-- dataInicio: Date
-- dataFim: Date
-- diasLocacao: Integer
-- valorParcial: Decimal
-- idSeguro: String (UUID, opcional)
-- valorSeguro: Decimal (opcional)
-- valorTotal: Decimal
-- status: String (enum: "EM_PREENCHIMENTO", "AGUARDANDO_PAGAMENTO", "PAGA", "ATIVA", "ENCERRADA")
-- dataRegistro: DateTime
-- dataAtualizacao: DateTime
-```
- 
-#### Mensagem: PrazoLocacao
- 
-```
-<<Mensagem>>
-PrazoLocacao
-- dataInicio: Date
-- dataFim: Date
-- diasLocacao: Integer
-- valido: Boolean
-```
- 
-#### Mensagem: RequisicaoLocacao
- 
-```
-<<Mensagem>>
-RequisicaoLocacao
-- idUsuario: String (UUID)
-- idProduto: String (UUID)
-- dataInicio: Date
-- dataFim: Date
-```
- 
-#### Mensagem: RegistroLocacao
- 
-```
-<<Mensagem>>
-RegistroLocacao
-- idLocacao: String (UUID)
+```mermaid
+classDiagram
+    class Locacao {
+        String idLocacao
+        String idUsuario
+        String idProduto
+        Date dataInicio
+        Date dataFim
+        Integer diasLocacao
+        Decimal valorParcial
+        String idSeguro
+        Decimal valorSeguro
+        Decimal valorTotal
+        String status
+        DateTime dataRegistro
+        DateTime dataAtualizacao
+    }
+    
+    class PrazoLocacao {
+        Date dataInicio
+        Date dataFim
+        Integer diasLocacao
+        Boolean valido
+    }
+    
+    class RequisicaoLocacao {
+        String idUsuario
+        String idProduto
+        Date dataInicio
+        Date dataFim
+    }
+    
+    class RegistroLocacao {
+        String idLocacao
+    }
 ```
  
 ---
  
 ### 2.3 Interface do Serviço
  
-```
-<<Interface>>
-LocacaoService
- 
-+ validarPrazoLocacao(dataInicio: Date, dataFim: Date): PrazoLocacao
-+ iniciarLocacao(idUsuario: String, idProduto: String, dataInicio: Date, dataFim: Date): Locacao
-+ registrarLocacao(idLocacao: String): Locacao
-+ consultarLocacao(idLocacao: String): Locacao
-+ listarLocacoesUsuario(idUsuario: String): List<Locacao>
-+ cancelarLocacao(idLocacao: String): Boolean
+```mermaid
+classDiagram
+    class LocacaoService {
+        +validarPrazoLocacao(dataInicio: Date, dataFim: Date) PrazoLocacao
+        +iniciarLocacao(idUsuario: String, idProduto: String, dataInicio: Date, dataFim: Date) Locacao
+        +registrarLocacao(idLocacao: String) Locacao
+        +consultarLocacao(idLocacao: String) Locacao
+        +listarLocacoesUsuario(idUsuario: String) List~Locacao~
+        +cancelarLocacao(idLocacao: String) Boolean
+    }
 ```
  
 #### Detalhamento de Operações
@@ -288,32 +257,43 @@ LocacaoService
  
 ### 2.6 Realização de Serviço
  
-```
-<<Interface>>
-LocacaoService
- 
-+ validarPrazoLocacao(dataInicio: Date, dataFim: Date): PrazoLocacao
-+ iniciarLocacao(idUsuario: String, idProduto: String, dataInicio: Date, dataFim: Date): Locacao
-+ registrarLocacao(idLocacao: String): Locacao
-↑
-Implementação (Realização)
- 
-LocacaoServiceImpl
-- locacaoRepository: LocacaoRepository
-- produtoService: ProdutoService
-- seguroService: SeguroService
-- usuarioService: UsuarioService
-- logService: LogService
- 
-+ validarPrazoLocacao(dataInicio: Date, dataFim: Date): PrazoLocacao
-+ iniciarLocacao(idUsuario: String, idProduto: String, dataInicio: Date, dataFim: Date): Locacao
-+ registrarLocacao(idLocacao: String): Locacao
-↓
-Dependências
- 
-Uses: ProdutoService (verificar disponibilidade)
-Uses: SeguroService (calcular seguro)
-Uses: UsuarioService (validar usuário)
+```mermaid
+classDiagram
+    class LocacaoService {
+        +validarPrazoLocacao(dataInicio: Date, dataFim: Date) PrazoLocacao
+        +iniciarLocacao(idUsuario: String, idProduto: String, dataInicio: Date, dataFim: Date) Locacao
+        +registrarLocacao(idLocacao: String) Locacao
+    }
+    
+    class LocacaoServiceImpl {
+        -locacaoRepository: LocacaoRepository
+        -produtoService: ProdutoService
+        -seguroService: SeguroService
+        -usuarioService: UsuarioService
+        -logService: LogService
+        +validarPrazoLocacao(dataInicio: Date, dataFim: Date) PrazoLocacao
+        +iniciarLocacao(idUsuario: String, idProduto: String, dataInicio: Date, dataFim: Date) Locacao
+        +registrarLocacao(idLocacao: String) Locacao
+    }
+    
+    class LocacaoRepository {
+        +save(locacao: Locacao) Locacao
+        +findById(idLocacao: String) Locacao
+        +findByUsuario(idUsuario: String) List~Locacao~
+    }
+    
+    class ProdutoService {
+        +verificarDisponibilidadeProduto()
+    }
+    
+    class SeguroService {
+        +listarSegurosDisponiveis()
+    }
+    
+    LocacaoService <|.. LocacaoServiceImpl
+    LocacaoServiceImpl --> LocacaoRepository
+    LocacaoServiceImpl --> ProdutoService
+    LocacaoServiceImpl --> SeguroService
 ```
  
 ---
@@ -333,66 +313,53 @@ Uses: UsuarioService (validar usuário)
  
 ### 3.2 Esquemas de Mensagens
  
-#### Mensagem: Seguro
- 
-```
-<<Mensagem>>
-Seguro
-- idSeguro: String (UUID)
-- nome: String
-- descricao: String
-- cobertura: String
-- premioDiario: Decimal
-- tipoProduto: String (enum: "Automóvel", "Eletrônico")
-- limiteCobertura: Decimal
-- status: String (enum: "ATIVO", "INATIVO")
-- dataRegistro: Date
-```
- 
-#### Mensagem: CalculoSeguro
- 
-```
-<<Mensagem>>
-CalculoSeguro
-- idSeguro: String (UUID)
-- diasLocacao: Integer
-- premioDiario: Decimal
-- premioTotal: Decimal
-```
- 
-#### Mensagem: VinculoSeguro
- 
-```
-<<Mensagem>>
-VinculoSeguro
-- idLocacao: String (UUID)
-- idSeguro: String (UUID)
-- premioTotal: Decimal
-- valorTotalLocacao: Decimal
-```
- 
-#### Mensagem: ListaSeguros
- 
-```
-<<Mensagem>>
-ListaSeguros
-- tipoProduto: String (enum: "Automóvel", "Eletrônico")
-- seguros: List<Seguro>
+```mermaid
+classDiagram
+    class Seguro {
+        String idSeguro
+        String nome
+        String descricao
+        String cobertura
+        Decimal premioDiario
+        String tipoProduto
+        Decimal limiteCobertura
+        String status
+        Date dataRegistro
+    }
+    
+    class CalculoSeguro {
+        String idSeguro
+        Integer diasLocacao
+        Decimal premioDiario
+        Decimal premioTotal
+    }
+    
+    class VinculoSeguro {
+        String idLocacao
+        String idSeguro
+        Decimal premioTotal
+        Decimal valorTotalLocacao
+    }
+    
+    class ListaSeguros {
+        String tipoProduto
+        List seguros
+    }
 ```
  
 ---
  
 ### 3.3 Interface do Serviço
  
-```
-<<Interface>>
-SeguroService
- 
-+ listarSegurosDisponiveis(tipoProduto: String): List<Seguro>
-+ obterSeguro(idSeguro: String): Seguro
-+ vincularSeguroNaLocacao(idLocacao: String, idSeguro: String): VinculoSeguro
-+ calcularSeguroLocacao(idSeguro: String, diasLocacao: Integer): CalculoSeguro
-+ listarSegurosAtivos(): List<Seguro>
+```mermaid
+classDiagram
+    class SeguroService {
+        +listarSegurosDisponiveis(tipoProduto: String) List~Seguro~
+        +obterSeguro(idSeguro: String) Seguro
+        +vincularSeguroNaLocacao(idLocacao: String, idSeguro: String) VinculoSeguro
+        +calcularSeguroLocacao(idSeguro: String, diasLocacao: Integer) CalculoSeguro
+        +listarSegurosAtivos() List~Seguro~
+    }
 ```
  
 #### Detalhamento de Operações
@@ -439,32 +406,36 @@ SeguroService
  
 ### 3.6 Realização de Serviço
  
-```
-<<Interface>>
-SeguroService
- 
-+ listarSegurosDisponiveis(tipoProduto: String): List<Seguro>
-+ vincularSeguroNaLocacao(idLocacao: String, idSeguro: String): VinculoSeguro
-+ calcularSeguroLocacao(idSeguro: String, diasLocacao: Integer): CalculoSeguro
-↑
-Implementação (Realização)
- 
-SeguroServiceImpl
-- seguroRepository: SeguroRepository
-- locacaoRepository: LocacaoRepository
-- produtoService: ProdutoService
- 
-+ listarSegurosDisponiveis(tipoProduto: String): List<Seguro>
-+ vincularSeguroNaLocacao(idLocacao: String, idSeguro: String): VinculoSeguro
-+ calcularSeguroLocacao(idSeguro: String, diasLocacao: Integer): CalculoSeguro
-↓
-Acesso a Dados
- 
-<<Repository>>
-SeguroRepository
-+ findByTipoProduto(tipoProduto: String): List<Seguro>
-+ findById(idSeguro: String): Seguro
-+ findAllAtivos(): List<Seguro>
+```mermaid
+classDiagram
+    class SeguroService {
+        +listarSegurosDisponiveis(tipoProduto: String) List~Seguro~
+        +vincularSeguroNaLocacao(idLocacao: String, idSeguro: String) VinculoSeguro
+        +calcularSeguroLocacao(idSeguro: String, diasLocacao: Integer) CalculoSeguro
+    }
+    
+    class SeguroServiceImpl {
+        -seguroRepository: SeguroRepository
+        -locacaoRepository: LocacaoRepository
+        -produtoService: ProdutoService
+        +listarSegurosDisponiveis(tipoProduto: String) List~Seguro~
+        +vincularSeguroNaLocacao(idLocacao: String, idSeguro: String) VinculoSeguro
+        +calcularSeguroLocacao(idSeguro: String, diasLocacao: Integer) CalculoSeguro
+    }
+    
+    class SeguroRepository {
+        +findByTipoProduto(tipoProduto: String) List~Seguro~
+        +findById(idSeguro: String) Seguro
+        +findAllAtivos() List~Seguro~
+    }
+    
+    class ProdutoService {
+        +obterTipoProduto()
+    }
+    
+    SeguroService <|.. SeguroServiceImpl
+    SeguroServiceImpl --> SeguroRepository
+    SeguroServiceImpl --> ProdutoService
 ```
  
 ---
@@ -472,6 +443,25 @@ SeguroRepository
  
  
 ## 5. Matriz de Dependências entre Serviços
+ 
+```mermaid
+graph TB
+    subgraph "Dependências de Serviços"
+        LS["LocacaoService<br/>(Tarefa)"]
+        PS["ProdutoService<br/>(Entidade)"]
+        SS["SeguroService<br/>(Entidade)"]
+    end
+    
+    LS -->|consultarProduto<br/>verificarDisponibilidadeProduto| PS
+    LS -->|listarSegurosDisponiveis<br/>vincularSeguroNaLocacao| SS
+    SS -->|obterTipoProduto| PS
+    
+    style LS fill:#4A90E2
+    style PS fill:#50E3C2
+    style SS fill:#50E3C2
+```
+ 
+**Detalhes das Dependências:**
  
 | Serviço Consumidor | Serviço Fornecedor | Tipo de Dependência | Descrição |
 |:---|:---|:---|:---|
@@ -483,27 +473,83 @@ SeguroRepository
  
 ## 6. Diagrama de Sequência: Fluxo de Realizar Locação
  
-```
-Usuário → LocacaoService: iniciarLocacao(idProduto, dataInicio, dataFim)
-LocacaoService → ProdutoService: consultarProduto(idProduto)
-ProdutoService → LocacaoService: Produto
-LocacaoService → ProdutoService: verificarDisponibilidadeProduto(idProduto, dataInicio, dataFim)
-ProdutoService → LocacaoService: Disponibilidade
-LocacaoService → SeguroService: listarSegurosDisponiveis(tipoProduto)
-SeguroService → ProdutoService: obterTipoProduto(idProduto)
-ProdutoService → SeguroService: TipoProduto
-SeguroService → LocacaoService: List<Seguro>
-Usuário → LocacaoService: vincularSeguroNaLocacao(idLocacao, idSeguro)
-LocacaoService → SeguroService: vincularSeguroNaLocacao(idLocacao, idSeguro)
-SeguroService → SeguroService: calcularSeguroLocacao(idSeguro, diasLocacao)
-SeguroService → LocacaoService: VinculoSeguro (prêmio calculado)
-LocacaoService → LocacaoService: registrarLocacao(idLocacao)
-LocacaoService → Usuário: Locacao (status: AGUARDANDO_PAGAMENTO)
+```mermaid
+sequenceDiagram
+    participant Usuário
+    participant LocacaoService as LS: Locação
+    participant ProdutoService as PS: Produto
+    participant SeguroService as SS: Seguro
+    
+    Usuário->>LocacaoService: iniciarLocacao(idProduto, dataInicio, dataFim)
+    
+    LocacaoService->>ProdutoService: consultarProduto(idProduto)
+    ProdutoService-->>LocacaoService: Produto
+    
+    LocacaoService->>ProdutoService: verificarDisponibilidadeProduto(...)
+    ProdutoService-->>LocacaoService: Disponibilidade
+    
+    LocacaoService->>SeguroService: listarSegurosDisponiveis(tipoProduto)
+    
+    SeguroService->>ProdutoService: obterTipoProduto(idProduto)
+    ProdutoService-->>SeguroService: TipoProduto
+    
+    SeguroService-->>LocacaoService: List<Seguro>
+    LocacaoService-->>Usuário: Opções de Seguro
+    
+    Usuário->>LocacaoService: vincularSeguroNaLocacao(idLocacao, idSeguro)
+    
+    LocacaoService->>SeguroService: vincularSeguroNaLocacao(...)
+    
+    SeguroService->>SeguroService: calcularSeguroLocacao(...)
+    SeguroService-->>LocacaoService: VinculoSeguro
+    
+    LocacaoService->>LocacaoService: registrarLocacao(idLocacao)
+    LocacaoService-->>Usuário: Locacao (AGUARDANDO_PAGAMENTO)
 ```
  
 ---
  
-## 7. Princípios de Orientação a Serviços Aplicados
+## 4. Diagrama de Arquitetura Geral
+ 
+```mermaid
+graph TB
+    subgraph "Camada de Apresentação"
+        UI["Interface do Usuário<br/>(React)"]
+    end
+    
+    subgraph "Camada de Serviços"
+        LS["LocacaoService<br/>(Orquestrador)"]
+        PS["ProdutoService<br/>(Entidade)"]
+        SS["SeguroService<br/>(Entidade)"]
+    end
+    
+    subgraph "Camada de Persistência"
+        LDB["Locacao DB"]
+        PDB["Produto DB"]
+        SDB["Seguro DB"]
+    end
+    
+    UI -->|Inicia/Registra| LS
+    
+    LS -->|Consulta| PS
+    LS -->|Seleciona| SS
+    
+    PS -->|Valida Tipo| SS
+    
+    LS --> LDB
+    PS --> PDB
+    SS --> SDB
+    
+    style UI fill:#FFD700
+    style LS fill:#4A90E2
+    style PS fill:#50E3C2
+    style SS fill:#50E3C2
+    style LDB fill:#E8E8E8
+    style PDB fill:#E8E8E8
+    style SDB fill:#E8E8E8
+```
+ 
+---
  
 ✅ **Contrato Padronizado**: Cada serviço possui interfaces claramente definidas com esquemas de mensagens estruturados.
  
