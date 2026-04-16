@@ -2,7 +2,7 @@
 - Ana Carolina Lazzuri - 22.123.001-4
 - Paulo Hudson - 22.222.013-9
 - Nathan Gabriel da Fonseca Leite - 22.123.028-7
-- Raphael Garavati Herbert - 22.123.014-7
+- Raphael Garavati Erbert - 22.123.014-7
 ---
 # LocaFácil
 
