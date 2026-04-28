@@ -1,4 +1,23 @@
 <html><body>
+<!--StartFragment--><h3>1. <strong>Estilo de Coordenação Adotado: ORQUESTRAÇÃO</strong></h3>
+<h4><strong>Definição</strong></h4>
+<p>A arquitetura da LocaFácil adota o padrão de <strong>Orquestração</strong>, onde um componente central coordena e controla o fluxo de execução entre os demais serviços.</p>
+<h4><strong>Justificativa da Escolha</strong></h4>
+
+Aspecto | Justificativa
+-- | --
+Componente Orquestrador Principal | LocacaoComponent funciona como orquestrador, coordenando as ações de ProdutoService e SeguroService
+Controle Centralizado do Fluxo | A lógica de negócio central reside em LocacaoComponent.iniciarLocacao(), que decide quando e como chamar outros serviços
+Decisões Condicionais Centralizadas | LocacaoComponent verifica disponibilidade, calcula preços e determina o próximo passo
+Ausência de Comunicação Direta Entre Serviços | ProdutoComponent não conhece SeguroComponent; toda comunicação é mediada por LocacaoComponent
+Fluxo Sequencial Controlado | A ordem de execução é explícita: 1) Verificar disponibilidade 2) Obter detalhes 3) Calcular 4) Registrar
+Facilitação de Testes | Componentes podem ser facilmente mockados, pois o orquestrador conhece todas as dependências
+
+<!--EndFragment-->
+</body>
+</html>
+
+<html><body>
 <!--StartFragment--><h3>2. <strong>Diagrama de Interação Entre Serviços</strong></h3>
 <h4><strong>2.1 Diagrama da Arquitetura de Componentes</strong></h4>
 <figure class="CodeBlock-module__container___ry3V CodeBlock-module__immersive__Gmg6o" aria-labelledby="_r_i9_"><div class="CodeBlock-module__header__tJzrz"><span class="LanguageDot-module__languageDot__WZEoH"></span><span id="_r_i9_" class="CodeBlock-module__languageName__iQIeg">Code</span></div><div class="CodeBlock-module__copyContainer__eNjNy"><div class="CodeBlock-module__copyContent__qV51h"></div></div><div class="CodeBlock-module__codeContainer___2Otq"><pre class="CodeBlock-module__code__N23o9" tabindex="0"><code class="">┌──────────────────────────────────────────────────────────────────────┐
