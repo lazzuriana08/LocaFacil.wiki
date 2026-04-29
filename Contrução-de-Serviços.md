@@ -1,17 +1,7 @@
 <html><body>
 <!--StartFragment--><h3>1. <strong>Estilo de Coordenação Adotado: ORQUESTRAÇÃO</strong></h3>
-<h4><strong>Definição</strong></h4>
-<p>A arquitetura da LocaFácil adota o padrão de <strong>Orquestração</strong>, onde um componente central coordena e controla o fluxo de execução entre os demais serviços.</p>
-<h4><strong>Justificativa da Escolha</strong></h4>
 
-Aspecto | Justificativa
--- | --
-Componente Orquestrador Principal | LocacaoComponent funciona como orquestrador, coordenando as ações de ProdutoService e SeguroService
-Controle Centralizado do Fluxo | A lógica de negócio central reside em LocacaoComponent.iniciarLocacao(), que decide quando e como chamar outros serviços
-Decisões Condicionais Centralizadas | LocacaoComponent verifica disponibilidade, calcula preços e determina o próximo passo
-Ausência de Comunicação Direta Entre Serviços | ProdutoComponent não conhece SeguroComponent; toda comunicação é mediada por LocacaoComponent
-Fluxo Sequencial Controlado | A ordem de execução é explícita: 1) Verificar disponibilidade 2) Obter detalhes 3) Calcular 4) Registrar
-Facilitação de Testes | Componentes podem ser facilmente mockados, pois o orquestrador conhece todas as dependências
+A escolha pela orquestração é fundamentada em diversos aspectos da implementação. O LocacaoComponent funciona como componente orquestrador principal, centralizando a coordenação das ações de ProdutoService e SeguroService. Este padrão estabelece um controle centralizado do fluxo onde toda a lógica de negócio central reside em LocacaoComponent.iniciarLocacao(), que decide quando e como chamar outros serviços de forma sequencial e controlada.
 
 <!--EndFragment-->
 </body>
